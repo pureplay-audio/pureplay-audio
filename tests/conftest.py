@@ -1,11 +1,14 @@
+import os
 import socket
 
-import numpy as np
-import pytest
-import torch
-from demucs.htdemucs import HTDemucs
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from pureplay import models
+import numpy as np  # noqa: E402
+import pytest  # noqa: E402
+import torch  # noqa: E402
+from demucs.htdemucs import HTDemucs  # noqa: E402
+
+from pureplay import models  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

@@ -4,8 +4,8 @@ Herramienta para escuchar en detalle cada instrumento de una canción, hecha par
 músicos. Separa la canción en pistas y después permite silenciarlas, dejarlas
 solas o cambiarles el volumen. La canción nunca sale de la computadora.
 
-> **Estado: 2.0 en desarrollo.** Está hecho el motor (etapa 1). Faltan la ventana,
-> la parte didáctica y el paquete de Windows. El código de la v1.0 está en `legacy/`
+> **Estado: 2.0 en desarrollo.** Están el motor (etapa 1) y la ventana (etapa 2).
+> Faltan la parte didáctica y el paquete final de Windows. El código de la v1.0 está en `legacy/`
 > y `docs/` todavía describe esa versión.
 
 ## Cómo funciona
@@ -35,17 +35,19 @@ Hace falta Python 3.11 o posterior.
 
 ```
 pip install -e .[dev]
-python tools/fetch_models.py
+pureplay-ventana
 ```
 
-El segundo comando descarga los modelos a `models/` y es el único paso que usa
-internet. El programa nunca descarga nada: si falta un modelo, avisa y se detiene.
+La primera vez, la ventana pide permiso para bajar el modelo. Es el único momento en
+que usa internet. Los modelos y las canciones separadas quedan en la carpeta de datos
+del usuario (`%LOCALAPPDATA%\PurePlay` en Windows).
 
 Lee WAV, FLAC, MP3 y OGG. Para otros formatos, como M4A, usa ffmpeg si está instalado.
 
-## Uso
+## Línea de comandos
 
 ```
+pureplay bajar-modelos
 pureplay perfiles
 pureplay separar tema.mp3 --modelo htdemucs_6s
 pureplay exportar tema.mp3 --perfil bass
@@ -60,6 +62,8 @@ pytest
 
 Las pruebas bloquean la red. Las marcadas `model` usan los modelos reales y se
 saltean si no están descargados.
+
+El paquete de Windows se arma y se prueba en GitHub Actions (`.github/workflows/windows.yml`).
 
 ## Modelos y licencias
 

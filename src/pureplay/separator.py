@@ -4,8 +4,6 @@ import math
 from collections.abc import Callable
 
 import numpy as np
-import torch
-from demucs.apply import apply_model
 
 from .errors import Cancelled
 
@@ -19,6 +17,9 @@ def separate(
     should_cancel: Callable[[], bool] | None = None,
 ) -> dict[str, np.ndarray]:
     """Devuelve cada pista como (2, muestras), con el mismo largo que la entrada."""
+    import torch  # tarda en cargar: se hace acá para que la ventana abra rápido
+    from demucs.apply import apply_model
+
     mix = torch.from_numpy(wav)
     # Demucs se usa con la entrada normalizada, igual que en su propia API.
     ref = mix.mean(0)

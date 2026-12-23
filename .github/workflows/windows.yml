@@ -1,0 +1,76 @@
+name: Windows
+
+on:
+  push:
+    branches: ["etapa-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  armar:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e .[dev,package]
+      - run: pytest -q
+      - run: pyinstaller --noconfirm packaging/pureplay.spec
+      - run: python packaging/cancion_de_prueba.py "dist/Canción de prueba.wav"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PurePlay-Windows
+          path: dist/PurePlay
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cancion
+          path: dist/*.wav
+          retention-days: 1
+
+  # Otra máquina, sin Python a la vista: lo más parecido a la PC de un usuario.
+  probar:
+    needs: armar
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: PurePlay-Windows, path: "Mi música/PurePlay" }
+      - uses: actions/download-artifact@v4
+        with: { name: cancion, path: . }
+      - name: Primer uso (baja los modelos)
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $song = (Get-Item *.wav).FullName
+          $p = Start-Process "Mi música/PurePlay/PurePlay.exe" -ArgumentList "--autoprueba `"$song`" `"$PWD\con-red`"" -Wait -PassThru
+          Get-Content con-red/resultado.txt
+          exit $p.ExitCode
+      - name: Segundo uso, con la red bloqueada
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $exe = (Resolve-Path "Mi música/PurePlay/PurePlay.exe").Path
+          Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+          New-NetFirewallRule -DisplayName "PurePlay sin red" -Direction Outbound -Program $exe -Action Block | Out-Null
+          Remove-Item -Recurse "$env:LOCALAPPDATA\PurePlay\biblioteca"
+          $song = (Get-Item *.wav).FullName
+          $p = Start-Process $exe -ArgumentList "--autoprueba `"$song`" `"$PWD\sin-red`"" -Wait -PassThru
+          Get-Content sin-red/resultado.txt
+          exit $p.ExitCode
+      - if: always()
+        shell: pwsh
+        run: Get-Content "$env:LOCALAPPDATA\PurePlay\pureplay.log" -ErrorAction SilentlyContinue
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: |
+            con-red
+            sin-red
+          retention-days: 30

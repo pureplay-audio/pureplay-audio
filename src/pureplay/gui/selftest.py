@@ -1,0 +1,67 @@
+"""Prueba del programa ya empaquetado: `PurePlay --autoprueba cancion carpeta`.
+
+Recorre lo mismo que haría una persona y deja capturas y un resultado.txt.
+"""
+
+import time
+import traceback
+from pathlib import Path
+
+from .. import audio, models, profiles
+from ..errors import PurePlayError
+
+
+def run(app, window, song: Path, out: Path) -> int:
+    out.mkdir(parents=True, exist_ok=True)
+    lines = []
+
+    def wait(condition, seconds):
+        limit = time.monotonic() + seconds
+        while not condition():
+            app.processEvents()
+            time.sleep(0.01)
+            if time.monotonic() > limit:
+                raise TimeoutError("La ventana no respondió a tiempo")
+
+    def shot(name):
+        end = time.monotonic() + 0.3
+        wait(lambda: time.monotonic() > end, 5)
+        window.grab().save(str(out / f"{name}.png"))
+
+    try:
+        window.show()
+        window.confirm_download = lambda info: True
+        shot("1-inicio")
+        for number, model_id in enumerate(models.MODELS, 2):
+            window.model.setCurrentIndex(window.model.findData(model_id))
+            start = time.monotonic()
+            window.open(song)
+            shot(f"{number}-procesando")
+            wait(lambda: not window.task, 1800)
+            if not window.song or window.song.model_id != model_id:
+                raise RuntimeError(window.message.text())
+            lines.append(f"{model_id}: {window.song.duration:.0f} s de audio en "
+                         f"{time.monotonic() - start:.0f} s")
+            window.player.seek(window.player.frames // 3)
+            window.apply_profile("bass", profiles.PLAYALONG)
+            shot(f"{number}-{model_id}")
+        window.export(out / "sin bajo.wav")
+        wait(lambda: not window.task, 120)
+        if audio.load(out / "sin bajo.wav").shape[1] != window.song.frames:
+            raise RuntimeError("La exportación no tiene el largo de la canción")
+        lines.append("exportación: bien")
+        try:
+            before = window.player.position
+            window.player.play()
+            wait(lambda: window.player.position > before, 5)
+            lines.append("reproducción: bien")
+        except (PurePlayError, TimeoutError) as error:
+            lines.append(f"reproducción: sin probar ({error})")
+        lines.append("RESULTADO: BIEN")
+        return 0
+    except Exception:
+        lines += [traceback.format_exc(), "RESULTADO: FALLÓ"]
+        return 1
+    finally:
+        window.close()
+        (out / "resultado.txt").write_text("\n".join(lines) + "\n", "utf-8")

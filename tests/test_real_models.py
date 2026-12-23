@@ -8,8 +8,7 @@ pytestmark = pytest.mark.model
 
 @pytest.mark.parametrize("model_id", list(models.MODELS))
 def test_real_model_puts_a_bass_line_in_the_bass_stem(model_id):
-    info = models.get_info(model_id)
-    if not (models.models_dir() / info.filename).is_file():
+    if not models.is_installed(model_id):
         pytest.skip("modelo no descargado")
     t = np.arange(8 * 44100) / 44100
     notes = np.array([55.0, 65.4, 73.4, 82.4])[(t * 2).astype(int) % 4]

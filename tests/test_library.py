@@ -62,9 +62,10 @@ def test_damaged_song_is_separated_again(tiny_model, tmp_path, song_file):
 
 
 def test_missing_or_modified_model_is_reported(tmp_path, monkeypatch):
-    monkeypatch.setenv("PUREPLAY_MODELS", str(tmp_path))
+    monkeypatch.setenv("PUREPLAY_DATA", str(tmp_path))
+    (tmp_path / "models").mkdir()
     with pytest.raises(ModelError, match="Falta"):
         models.load("htdemucs")
-    (tmp_path / models.MODELS["htdemucs"].filename).write_bytes(b"otra cosa")
+    (tmp_path / "models" / models.MODELS["htdemucs"].filename).write_bytes(b"otra cosa")
     with pytest.raises(ModelError, match="dañado"):
         models.load("htdemucs")

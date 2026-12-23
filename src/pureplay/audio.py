@@ -6,10 +6,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import julius
 import numpy as np
 import soundfile as sf
-import torch
 
 from .errors import AudioError
 
@@ -42,6 +40,9 @@ def load(path: Path) -> np.ndarray:
     elif wav.shape[0] > 2:
         raise AudioError(f"{path.name} tiene {wav.shape[0]} canales; se aceptan mono y estéreo.")
     if rate != SAMPLE_RATE:
+        import julius  # trae torch, que tarda en cargar
+        import torch
+
         wav = julius.resample_frac(torch.from_numpy(wav.copy()), rate, SAMPLE_RATE).numpy()
     return np.ascontiguousarray(wav, dtype=np.float32)
 

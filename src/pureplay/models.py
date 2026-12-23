@@ -1,11 +1,10 @@
 """Modelos disponibles y su carga desde disco. Este módulo nunca usa la red."""
 
 import hashlib
-import os
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import paths
 from .errors import ModelError
 
 
@@ -17,10 +16,11 @@ class ModelInfo:
     stems: tuple[str, ...]  # en el orden en que los devuelve el modelo
     note: str
     sha256: str  # cargar un .th ejecuta código: solo se acepta el archivo original
+    size: int
 
     @property
     def url(self) -> str:
-        """Solo la usa tools/fetch_models.py al preparar el paquete."""
+        """La usa solamente downloads.py."""
         return f"https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/{self.filename}"
 
 
@@ -32,12 +32,14 @@ MODELS = {
             ("drums", "bass", "other", "vocals"),
             "Voz, bajo, batería y otros.",
             "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4",
+            84141911,
         ),
         ModelInfo(
             "htdemucs_6s", "6 pistas", "5c90dfd2-34c22ccb.th",
             ("drums", "bass", "other", "vocals", "guitar", "piano"),
             "Suma guitarra y piano. Es experimental: el piano suele salir con artefactos.",
             "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd",
+            54996327,
         ),
     )
 }
@@ -50,12 +52,12 @@ def get_info(model_id: str) -> ModelInfo:
         raise ModelError(f"Modelo desconocido: {model_id}. Hay: {', '.join(MODELS)}.") from None
 
 
-def models_dir() -> Path:
-    if custom := os.environ.get("PUREPLAY_MODELS"):
-        return Path(custom)
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).parent / "models"
-    return Path(__file__).resolve().parents[2] / "models"
+def is_installed(model_id: str) -> bool:
+    return _path(get_info(model_id)).is_file()
+
+
+def _path(info: ModelInfo) -> Path:
+    return paths.models_dir() / info.filename
 
 
 def file_matches(path: Path, info: ModelInfo) -> bool:
@@ -66,7 +68,7 @@ def file_matches(path: Path, info: ModelInfo) -> bool:
 def load(model_id: str):
     """Carga un modelo ya presente en disco, después de verificar que sea el original."""
     info = get_info(model_id)
-    path = models_dir() / info.filename
+    path = _path(info)
     if not path.is_file():
         raise ModelError(f"Falta el modelo de {info.title}: {path}")
     if not file_matches(path, info):

@@ -1,4 +1,4 @@
-"""Línea de comandos para probar el motor hasta que exista la ventana."""
+"""Línea de comandos del motor."""
 
 import argparse
 import re
@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import audio, mixer, models, profiles
+from . import audio, downloads, mixer, models, paths, profiles
 from .errors import MixError, PurePlayError
 from .library import Library
 
@@ -29,10 +29,13 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("perfiles", help="lista modelos y perfiles")
 
+    get = sub.add_parser("bajar-modelos", help="baja los modelos (única vez que usa internet)")
+    get.add_argument("modelos", nargs="*", default=list(models.MODELS), metavar="MODELO")
+
     song = argparse.ArgumentParser(add_help=False)
     song.add_argument("cancion", type=Path)
     song.add_argument("--modelo", choices=models.MODELS, default="htdemucs")
-    song.add_argument("--biblioteca", type=Path, default=Path("biblioteca"))
+    song.add_argument("--biblioteca", type=Path, default=paths.library_dir())
     sub.add_parser("separar", parents=[song], help="separa la canción y la guarda")
 
     export = sub.add_parser("exportar", parents=[song], help="exporta un perfil o una mezcla")
@@ -90,6 +93,11 @@ def main(argv: list[str] | None = None) -> int:
             for info in models.MODELS.values():
                 ids = ", ".join(p.id for p in profiles.available(info.stems))
                 print(f"{info.id} ({info.title}). {info.note}\n  Perfiles: {ids}")
+        elif args.command == "bajar-modelos":
+            for model_id in args.modelos:
+                if not models.is_installed(model_id):
+                    downloads.download(model_id)
+                print(f"{model_id}: listo")
         elif args.command == "separar":
             _get_song(args)
         else:
