@@ -1,4 +1,5 @@
 # PyInstaller: arma una carpeta con PurePlay.exe. Uso: pyinstaller packaging/pureplay.spec
+import shutil
 import sys
 from importlib.metadata import distributions
 from pathlib import Path
@@ -8,23 +9,9 @@ HERE = Path(SPECPATH)
 # Archivos de desarrollo de torch: pesan y tienen rutas demasiado largas para Windows.
 SKIP = ("torch/include/", "torch/share/", "torch/test/", "caffe2/")
 
-# Licencias de cada componente incluido.
-licenses = []
-for dist in distributions():
-    for file in dist.files or ():
-        parts = file.parts
-        if parts[0].endswith(".dist-info") and any(
-            word in file.name.upper() for word in ("LICENSE", "LICENCE", "COPYING", "NOTICE")
-        ):
-            licenses.append((str(dist.locate_file(file)), f"licenses/{dist.name}"))
-python_license = Path(sys.base_prefix) / "LICENSE.txt"
-if python_license.is_file():
-    licenses.append((str(python_license), "licenses/Python"))
-
 a = Analysis(
     [str(HERE / "ventana.py")],
     pathex=[str(HERE.parent / "src")],
-    datas=licenses,
     # El archivo del modelo los pide por nombre al cargarse.
     hiddenimports=["demucs.htdemucs", "demucs.states", "demucs.apply",
                    "numpy.core.multiarray"],
@@ -42,3 +29,20 @@ a.binaries = [e for e in a.binaries if wanted(e)]
 
 exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="PurePlay", console=False, upx=False)
 COLLECT(exe, a.binaries, a.datas, name="PurePlay", upx=False)
+
+# Licencias a la vista, junto al programa: un archivo por componente.
+target = Path(DISTPATH) / "PurePlay"
+folder = target / "licenses"
+shutil.copytree(HERE / "licenses", folder)
+for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+    shutil.copy(HERE.parent / name, target)
+for dist in distributions():
+    texts = [
+        f"===== {file} =====\n\n" + Path(dist.locate_file(file)).read_text("utf-8", "replace")
+        for file in dist.files or ()
+        if file.parts[0].endswith(".dist-info")
+        and any(w in file.name.upper() for w in ("LICENSE", "LICENCE", "COPYING", "NOTICE"))
+    ]
+    if texts and dist.name != "pureplay":
+        (folder / f"{dist.name}.txt").write_text("\n\n".join(texts), "utf-8")
+shutil.copy(Path(sys.base_prefix) / "LICENSE.txt", folder / "Python.txt")

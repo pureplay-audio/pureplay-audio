@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .. import audio, downloads, mixer, models, paths, profiles
+from .. import __version__, audio, downloads, mixer, models, paths, profiles
 from ..cli import safe_name
 from ..errors import PurePlayError
 from ..library import Library
@@ -89,6 +89,8 @@ class Window(QMainWindow):
         self.select_model(DEFAULT_MODEL)
         self.open_button = QPushButton("Abrir canción")
         self.open_button.clicked.connect(self._choose_file)
+        about = QPushButton("Acerca de", focusPolicy=Qt.TabFocus)
+        about.clicked.connect(self._about)
         row = QHBoxLayout()
         row.addWidget(label("PurePlay", "brand"))
         row.addStretch(1)
@@ -97,7 +99,18 @@ class Window(QMainWindow):
             row.addWidget(button)
         row.addSpacing(12)
         row.addWidget(self.open_button)
+        row.addWidget(about)
         return row
+
+    def _about(self):
+        QMessageBox.about(
+            self, "Acerca de PurePlay",
+            f"<b>PurePlay {__version__}</b><p>Hecho por Nico Ludueña. Código abierto, con "
+            "licencia MIT.</p><p>La separación la hace Demucs, de Alexandre Défossez y Meta. "
+            "La ventana usa Qt y PySide6, con licencia LGPL-3.0.</p><p>Las licencias de todos "
+            "los componentes están en la carpeta <i>licenses</i> y en "
+            "<i>THIRD_PARTY_NOTICES.md</i>. No cubren los modelos, que se bajan del servidor "
+            "de sus autores.</p>")
 
     def _build_welcome(self):
         self.drop = QFrame(objectName="drop")

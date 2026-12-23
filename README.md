@@ -65,8 +65,11 @@ saltean si no están descargados.
 
 El paquete de Windows se arma y se prueba en GitHub Actions (`.github/workflows/windows.yml`).
 
-## Modelos y licencias
+## Licencia
 
-El código de Demucs es MIT, pero su autor aclara que la licencia de los modelos
-entrenados no está definida. Por eso este repositorio no los incluye: se bajan una
-sola vez desde el servidor oficial. ffmpeg tampoco se distribuye.
+El código de PurePlay es [MIT](LICENSE). Los componentes incluidos en el paquete de
+Windows están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+La licencia no cubre los modelos entrenados de Demucs: sus autores aclaran que esa
+licencia no está definida. Por eso no se incluyen y se bajan una sola vez desde el
+servidor oficial. ffmpeg tampoco se distribuye.
