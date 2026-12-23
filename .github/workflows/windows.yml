@@ -66,6 +66,13 @@ jobs:
       - if: always()
         shell: pwsh
         run: Get-Content "$env:LOCALAPPDATA\PurePlay\pureplay.log" -ErrorAction SilentlyContinue
+      - name: Capturas en el registro
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem con-red/*.png, sin-red/3-htdemucs_6s.png -ErrorAction SilentlyContinue | ForEach-Object {
+            "PNG $($_.Directory.Name)/$($_.Name) " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+          }
       - if: always()
         uses: actions/upload-artifact@v4
         with:

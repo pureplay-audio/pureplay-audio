@@ -26,7 +26,8 @@ a = Analysis(
     pathex=[str(HERE.parent / "src")],
     datas=licenses,
     # El archivo del modelo los pide por nombre al cargarse.
-    hiddenimports=["demucs.htdemucs", "demucs.states", "demucs.apply"],
+    hiddenimports=["demucs.htdemucs", "demucs.states", "demucs.apply",
+                   "numpy.core.multiarray"],
     excludes=["tkinter", "matplotlib", "pytest", "IPython", "tensorboard"],
 )
 
