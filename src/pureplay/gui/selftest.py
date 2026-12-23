@@ -33,7 +33,7 @@ def run(app, window, song: Path, out: Path) -> int:
         window.confirm_download = lambda info: True
         shot("1-inicio")
         for number, model_id in enumerate(models.MODELS, 2):
-            window.model.setCurrentIndex(window.model.findData(model_id))
+            window.select_model(model_id)
             start = time.monotonic()
             window.open(song)
             shot(f"{number}-procesando")

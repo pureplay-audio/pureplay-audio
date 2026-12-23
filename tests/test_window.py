@@ -100,6 +100,21 @@ def test_bad_file_keeps_the_open_song(app, loaded, tmp_path):
     assert loaded.message.isVisible() and loaded.song == song and loaded.pages.currentIndex() == 2
 
 
+def test_cancelling_a_model_change_keeps_the_song(app, loaded, monkeypatch):
+    def slow(model, wav, on_progress, should_cancel):
+        while not should_cancel():
+            time.sleep(0.005)
+        raise Cancelled("")
+
+    monkeypatch.setattr(separator, "separate", slow)
+    loaded.model_buttons["htdemucs_6s"].click()
+    assert loaded.task
+    loaded._cancel()
+    wait(app, lambda: not loaded.task)
+    assert loaded.model_id == loaded.song.model_id == "htdemucs"
+    assert loaded.pages.currentIndex() == 2
+
+
 def test_cancel_and_close_while_separating(app, window, song_file, monkeypatch):
     def slow(model, wav, on_progress, should_cancel):
         while not should_cancel():

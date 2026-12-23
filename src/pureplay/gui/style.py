@@ -14,17 +14,15 @@ QFrame#drop { background: #1e2128; border: 2px dashed #4a505d; border-radius: 14
 QFrame#drop[over="true"] { border-color: #8ab4f8; background: #222a38; }
 QPushButton { background: #2b2f38; border: 1px solid #2b2f38; border-radius: 6px; padding: 6px 12px; }
 QPushButton:hover { background: #363b46; }
-QPushButton:focus, QComboBox:focus { border-color: #8ab4f8; }
+QPushButton:focus { border-color: #8ab4f8; }
 QPushButton:disabled { color: #6b7280; }
 QPushButton:checked { background: #8ab4f8; border-color: #8ab4f8; color: #10131a; font-weight: 600; }
+QPushButton:checked:disabled { background: #46506a; border-color: #46506a; color: #a3a9b5; }
 QPushButton#mute:checked { background: #f28b82; border-color: #f28b82; }
 QPushButton#solo:checked { background: #fbc15e; border-color: #fbc15e; }
 QPushButton#primary { background: #8ab4f8; color: #10131a; font-weight: 600; }
 QPushButton#primary:hover { background: #a6c6fa; }
 QPushButton#primary:disabled { background: #2b2f38; color: #6b7280; }
-QComboBox { background: #2b2f38; border: 1px solid #2b2f38; border-radius: 6px; padding: 6px 10px; }
-QComboBox::drop-down { border: none; width: 22px; }
-QComboBox QAbstractItemView { background: #2b2f38; selection-background-color: #46506a; }
 QToolTip { background: #2b2f38; color: #e8eaed; border: 1px solid #4a505d; }
 QProgressBar { background: #2b2f38; border: none; border-radius: 5px; height: 10px; }
 QProgressBar::chunk { background: #8ab4f8; border-radius: 5px; }

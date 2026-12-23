@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
-    QButtonGroup, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
+    QButtonGroup, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
     QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -18,6 +18,7 @@ from .player import Player
 from .task import Task
 from .widgets import STEMS, StemRow, peaks
 
+DEFAULT_MODEL = "htdemucs"
 EVERYTHING = "todo"
 VIEW_TITLES = {profiles.ONLY: "Escuchar solo", profiles.PLAYALONG: "Tocar encima"}
 FILE_FILTER = "Audio (*.mp3 *.wav *.flac *.ogg *.m4a);;Todos los archivos (*)"
@@ -77,21 +78,24 @@ class Window(QMainWindow):
     # --- Armado -----------------------------------------------------------
 
     def _build_header(self):
-        self.model = QComboBox()
+        self.model_buttons = {}
+        group = QButtonGroup(self)
         for info in models.MODELS.values():
-            self.model.addItem(info.title, info.id)
-            self.model.setItemData(self.model.count() - 1, info.note, Qt.ToolTipRole)
-        self.model.setAccessibleName("Cantidad de pistas")
-        self.model.setToolTip("En cuántas pistas se separa la canción. "
-                              "La de 6 suma guitarra y piano, y es experimental.")
-        self.model.activated.connect(self._model_chosen)
+            button = QPushButton(info.title, checkable=True, focusPolicy=Qt.TabFocus)
+            button.setToolTip(info.note)
+            button.clicked.connect(self._model_chosen)
+            group.addButton(button)
+            self.model_buttons[info.id] = button
+        self.select_model(DEFAULT_MODEL)
         self.open_button = QPushButton("Abrir canción")
         self.open_button.clicked.connect(self._choose_file)
         row = QHBoxLayout()
         row.addWidget(label("PurePlay", "brand"))
         row.addStretch(1)
         row.addWidget(label("Separar en", "muted"))
-        row.addWidget(self.model)
+        for button in self.model_buttons.values():
+            row.addWidget(button)
+        row.addSpacing(12)
         row.addWidget(self.open_button)
         return row
 
@@ -216,15 +220,23 @@ class Window(QMainWindow):
         if name:
             self.open(Path(name))
 
+    @property
+    def model_id(self) -> str:
+        """El modelo elegido arriba a la derecha."""
+        return next(m for m, button in self.model_buttons.items() if button.isChecked())
+
+    def select_model(self, model_id: str):
+        self.model_buttons[model_id].setChecked(True)
+
     def _model_chosen(self):
-        if self.song and self.model.currentData() != self.song.model_id:
+        if self.song and self.model_id != self.song.model_id:
             self.open(self.path)
 
     def open(self, path: Path):
         """Abre una canción: la separa, o la recupera si ya estaba separada."""
         if self._busy():
             return
-        model_id = self.model.currentData()
+        model_id = self.model_id
         self._show_message("")
         if models.is_installed(model_id):
             self._separate(path, model_id)
@@ -323,7 +335,8 @@ class Window(QMainWindow):
 
     def _set_busy(self, busy: bool):
         self.open_button.setEnabled(not busy)
-        self.model.setEnabled(not busy)
+        for button in self.model_buttons.values():
+            button.setEnabled(not busy)
 
     def _cancel(self):
         if self.task:
@@ -333,7 +346,7 @@ class Window(QMainWindow):
     def _back(self):
         """Vuelve a la canción abierta, o al inicio si no hay ninguna."""
         if self.song:
-            self.model.setCurrentIndex(self.model.findData(self.song.model_id))
+            self.select_model(self.song.model_id)
         self.pages.setCurrentIndex(2 if self.song else 0)
         self.centralWidget().setFocus()
 
