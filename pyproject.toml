@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pureplay"
+version = "2.0.0.dev1"
+description = "Escuchar en detalle cada instrumento de una canción, sin internet."
+requires-python = ">=3.11"
+# Versiones exactas: son las que se usaron para validar el motor.
+dependencies = [
+    "demucs==4.1.0",
+    "julius==0.2.8",
+    "numpy==2.5.5",
+    "soundfile==0.14.0",
+    "torch==2.16.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+pureplay = "pureplay.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["model: usa los modelos reales (se saltea si no están en models/)"]
