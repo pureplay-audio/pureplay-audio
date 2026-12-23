@@ -24,8 +24,8 @@ jobs:
       - run: python packaging/cancion_de_prueba.py "dist/Canción de prueba.wav"
       - uses: actions/upload-artifact@v4
         with:
-          name: PurePlay-Windows
-          path: dist/PurePlay
+          name: PurePlay-Audio-Windows
+          path: dist/PurePlay Audio
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: PurePlay-Windows, path: "Mi música/PurePlay" }
+        with: { name: PurePlay-Audio-Windows, path: "Mi música/PurePlay Audio" }
       - uses: actions/download-artifact@v4
         with: { name: cancion, path: . }
       - name: Primer uso (baja los modelos)
@@ -48,16 +48,16 @@ jobs:
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
           $song = (Get-Item *.wav).FullName
-          $p = Start-Process "Mi música/PurePlay/PurePlay.exe" -ArgumentList "--autoprueba `"$song`" `"$PWD\con-red`"" -Wait -PassThru
+          $p = Start-Process "Mi música/PurePlay Audio/PurePlay Audio.exe" -ArgumentList "--autoprueba `"$song`" `"$PWD\con-red`"" -Wait -PassThru
           Get-Content con-red/resultado.txt
           exit $p.ExitCode
       - name: Segundo uso, con la red bloqueada
         shell: pwsh
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
-          $exe = (Resolve-Path "Mi música/PurePlay/PurePlay.exe").Path
+          $exe = (Resolve-Path "Mi música/PurePlay Audio/PurePlay Audio.exe").Path
           Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
-          New-NetFirewallRule -DisplayName "PurePlay sin red" -Direction Outbound -Program $exe -Action Block | Out-Null
+          New-NetFirewallRule -DisplayName "PurePlay Audio sin red" -Direction Outbound -Program $exe -Action Block | Out-Null
           Remove-Item -Recurse "$env:LOCALAPPDATA\PurePlay\biblioteca"
           $song = (Get-Item *.wav).FullName
           $p = Start-Process $exe -ArgumentList "--autoprueba `"$song`" `"$PWD\sin-red`"" -Wait -PassThru
@@ -70,7 +70,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          Get-ChildItem con-red/*.png, sin-red/3-htdemucs_6s.png -ErrorAction SilentlyContinue | ForEach-Object {
+          Get-ChildItem con-red/1-inicio.png, sin-red/3-htdemucs_6s.png, sin-red/4-otro-idioma.png -ErrorAction SilentlyContinue | ForEach-Object {
             "PNG $($_.Directory.Name)/$($_.Name) " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
           }
       - if: always()

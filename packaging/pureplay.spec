@@ -1,4 +1,4 @@
-# PyInstaller: arma una carpeta con PurePlay.exe. Uso: pyinstaller packaging/pureplay.spec
+# PyInstaller: arma una carpeta con "PurePlay Audio.exe". Uso: pyinstaller packaging/pureplay.spec
 import shutil
 import sys
 from importlib.metadata import distributions
@@ -27,11 +27,11 @@ def wanted(entry):
 a.datas = [e for e in a.datas if wanted(e)]
 a.binaries = [e for e in a.binaries if wanted(e)]
 
-exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="PurePlay", console=False, upx=False)
-COLLECT(exe, a.binaries, a.datas, name="PurePlay", upx=False)
+exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="PurePlay Audio", console=False, upx=False)
+COLLECT(exe, a.binaries, a.datas, name="PurePlay Audio", upx=False)
 
 # Licencias a la vista, junto al programa: un archivo por componente.
-target = Path(DISTPATH) / "PurePlay"
+target = Path(DISTPATH) / "PurePlay Audio"
 folder = target / "licenses"
 shutil.copytree(HERE / "licenses", folder)
 for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):

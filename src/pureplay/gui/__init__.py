@@ -1,1 +1,1 @@
-"""Ventana de PurePlay."""
+"""Ventana de PurePlay Audio."""

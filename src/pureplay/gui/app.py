@@ -6,9 +6,10 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 
-from .. import paths
+from .. import i18n, paths
+from . import settings
 from .style import QSS
-from .window import Window
+from .window import APP, Window
 
 
 def main() -> int:
@@ -17,7 +18,8 @@ def main() -> int:
     logging.basicConfig(filename=folder / "pureplay.log", level=logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("PurePlay")
+    app.setApplicationName(APP)
+    i18n.set_language(settings.load_language())
     app.setStyle("Fusion")
     app.setStyleSheet(QSS)
     window = Window()

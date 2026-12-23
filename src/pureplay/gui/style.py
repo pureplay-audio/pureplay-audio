@@ -7,6 +7,7 @@ QLabel#brand { font-size: 17px; font-weight: 700; }
 QLabel#title { font-size: 20px; font-weight: 600; }
 QLabel#big { font-size: 22px; font-weight: 600; }
 QLabel#muted { color: #a3a9b5; }
+QLabel#guide { color: #d3d7de; }
 QLabel#error { background: #4a2326; border-radius: 6px; padding: 8px 12px; }
 QLabel#info { background: #1f3a2d; border-radius: 6px; padding: 8px 12px; }
 QFrame#panel { background: #1e2128; border-radius: 10px; }

@@ -6,15 +6,16 @@ from pathlib import Path
 
 from . import paths
 from .errors import ModelError
+from .i18n import Text, tr
 
 
 @dataclass(frozen=True)
 class ModelInfo:
     id: str
-    title: str
+    title: Text
     filename: str
     stems: tuple[str, ...]  # en el orden en que los devuelve el modelo
-    note: str
+    note: Text
     sha256: str  # cargar un .th ejecuta código: solo se acepta el archivo original
     size: int
 
@@ -28,16 +29,17 @@ MODELS = {
     m.id: m
     for m in (
         ModelInfo(
-            "htdemucs", "4 pistas", "955717e8-8726e21a.th",
+            "htdemucs", Text("4 pistas", "4 tracks"), "955717e8-8726e21a.th",
             ("drums", "bass", "other", "vocals"),
-            "Voz, bajo, batería y otros.",
+            Text("Voz, bajo, batería y otros.", "Vocals, bass, drums and other."),
             "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4",
             84141911,
         ),
         ModelInfo(
-            "htdemucs_6s", "6 pistas", "5c90dfd2-34c22ccb.th",
+            "htdemucs_6s", Text("6 pistas", "6 tracks"), "5c90dfd2-34c22ccb.th",
             ("drums", "bass", "other", "vocals", "guitar", "piano"),
-            "Suma guitarra y piano. Es experimental: el piano suele salir con artefactos.",
+            Text("Suma guitarra y piano. Es experimental: el piano suele salir con ruidos.",
+                 "Adds guitar and piano. Experimental: the piano often comes out noisy."),
             "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd",
             54996327,
         ),
@@ -49,7 +51,8 @@ def get_info(model_id: str) -> ModelInfo:
     try:
         return MODELS[model_id]
     except KeyError:
-        raise ModelError(f"Modelo desconocido: {model_id}. Hay: {', '.join(MODELS)}.") from None
+        raise ModelError(tr(f"Modelo desconocido: {model_id}. Hay: {', '.join(MODELS)}.",
+                            f"Unknown model: {model_id}. Available: {', '.join(MODELS)}.")) from None
 
 
 def is_installed(model_id: str) -> bool:
@@ -70,13 +73,16 @@ def load(model_id: str):
     info = get_info(model_id)
     path = _path(info)
     if not path.is_file():
-        raise ModelError(f"Falta el modelo de {info.title}: {path}")
+        raise ModelError(tr(f"Falta el modelo de {info.title}: {path}",
+                            f"The {info.title} model is missing: {path}"))
     if not file_matches(path, info):
-        raise ModelError(f"El modelo de {info.title} está dañado o fue modificado: {path}")
+        raise ModelError(tr(f"El modelo de {info.title} está dañado o fue modificado: {path}",
+                            f"The {info.title} model is damaged or was modified: {path}"))
 
     from demucs.states import load_model
 
     model = load_model(path)
     if tuple(model.sources) != info.stems:
-        raise ModelError(f"El modelo de {info.title} no tiene las pistas esperadas.")
+        raise ModelError(tr(f"El modelo de {info.title} no tiene las pistas esperadas.",
+                            f"The {info.title} model does not have the expected tracks."))
     return model.eval()

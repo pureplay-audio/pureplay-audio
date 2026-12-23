@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pureplay"
-version = "2.0.0.dev1"
+version = "2.0.0.dev2"
 description = "Escuchar en detalle cada instrumento de una canción, sin internet."
 license = "MIT"
 license-files = ["LICENSE"]

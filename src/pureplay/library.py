@@ -14,6 +14,7 @@ import soundfile as sf
 
 from . import audio, models, separator
 from .errors import AudioError
+from .i18n import tr
 
 # Subirlo cuando cambie el resultado de la separación, para no reutilizar pistas viejas.
 FORMAT = 1
@@ -61,7 +62,7 @@ class Library:
         path = Path(path)
         models.get_info(model_id)
         if not path.is_file():
-            raise AudioError(f"No existe el archivo: {path}")
+            raise AudioError(tr(f"No existe el archivo: {path}", f"File not found: {path}"))
         folder = self._folder(path, model_id)
         if song := self._open(folder):
             return song

@@ -8,7 +8,7 @@ import pytest  # noqa: E402
 import torch  # noqa: E402
 from demucs.htdemucs import HTDemucs  # noqa: E402
 
-from pureplay import models  # noqa: E402
+from pureplay import i18n, models  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -20,6 +20,11 @@ def no_network(monkeypatch):
 
     monkeypatch.setattr(socket.socket, "connect", refuse)
     monkeypatch.setattr(socket, "getaddrinfo", refuse)
+
+
+@pytest.fixture(autouse=True)
+def spanish():
+    i18n.set_language("es")
 
 
 @pytest.fixture

@@ -4,8 +4,8 @@ Herramienta para escuchar en detalle cada instrumento de una canción, hecha par
 músicos. Separa la canción en pistas y después permite silenciarlas, dejarlas
 solas o cambiarles el volumen. La canción nunca sale de la computadora.
 
-> **Estado: 2.0 en desarrollo.** Están el motor (etapa 1) y la ventana (etapa 2).
-> Faltan la parte didáctica y el paquete final de Windows. El código de la v1.0 está en `legacy/`
+> **Estado: 2.0 en desarrollo.** Están el motor, la ventana y la parte didáctica
+> (etapas 1 a 3). Falta el paquete final de Windows. El código de la v1.0 está en `legacy/`
 > y `docs/` todavía describe esa versión.
 
 ## Cómo funciona
@@ -14,6 +14,10 @@ solas o cambiarles el volumen. La canción nunca sale de la computadora.
    las pistas quedan guardadas en una biblioteca.
 2. Cada perfil es una forma de mezclar esas pistas, así que cambiar de perfil no
    vuelve a procesar la canción.
+3. Para practicar se puede repetir un fragmento y bajar la velocidad hasta el 50 % sin
+   cambiar el tono. Cada perfil explica qué escuchar y cómo practicarlo.
+
+La ventana está en español e inglés.
 
 | Modelo | Pistas |
 | --- | --- |
@@ -67,7 +71,7 @@ El paquete de Windows se arma y se prueba en GitHub Actions (`.github/workflows/
 
 ## Licencia
 
-El código de PurePlay es [MIT](LICENSE). Los componentes incluidos en el paquete de
+El código de PurePlay Audio es [MIT](LICENSE). Los componentes incluidos en el paquete de
 Windows están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 La licencia no cubre los modelos entrenados de Demucs: sus autores aclaran que esa

@@ -1,4 +1,4 @@
-"""Ventana principal: abrir una canción, elegir un perfil, mezclar y exportar."""
+"""Ventana principal: abrir una canción, elegir un perfil, mezclar, practicar y exportar."""
 
 import math
 import time
@@ -7,21 +7,28 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QButtonGroup, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
-    QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+    QProgressBar, QPushButton, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, audio, downloads, mixer, models, paths, profiles
+from .. import __version__, audio, downloads, i18n, mixer, models, paths, profiles, stretch
 from ..cli import safe_name
 from ..errors import PurePlayError
+from ..i18n import Text, tr
 from ..library import Library
+from . import settings
 from .player import Player
 from .task import Task
 from .widgets import STEMS, StemRow, peaks
 
+APP = "PurePlay Audio"
 DEFAULT_MODEL = "htdemucs"
 EVERYTHING = "todo"
-VIEW_TITLES = {profiles.ONLY: "Escuchar solo", profiles.PLAYALONG: "Tocar encima"}
-FILE_FILTER = "Audio (*.mp3 *.wav *.flac *.ogg *.m4a);;Todos los archivos (*)"
+VIEW_TITLES = {
+    profiles.ONLY: Text("Escuchar solo", "Listen alone"),
+    profiles.PLAYALONG: Text("Tocar encima", "Play along"),
+}
+WELCOME, PROGRESS, SONG = range(3)
+MIN_LOOP = audio.SAMPLE_RATE // 2
 
 
 def clock(frames: float) -> str:
@@ -36,34 +43,47 @@ def label(text: str = "", name: str = "") -> QLabel:
     return widget
 
 
+def button(text: str, action, name: str = "", checkable: bool = False) -> QPushButton:
+    widget = QPushButton(text, objectName=name, checkable=checkable)
+    # Sin foco al hacer clic: así la barra espaciadora sigue siendo reproducir.
+    widget.setFocusPolicy(Qt.TabFocus)
+    widget.clicked.connect(lambda _: action())
+    return widget
+
+
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("PurePlay")
-        self.resize(1040, 720)
-        self.setMinimumSize(820, 560)
+        self.setWindowTitle(APP)
+        self.resize(1040, 760)
+        self.setMinimumSize(860, 650)
         self.setAcceptDrops(True)
         self.library = Library(paths.library_dir())
         self.path: Path | None = None
         self.song = None
-        self.stems = {}
+        self.heights = {}
         self.player: Player | None = None
         self.rows: dict[str, StemRow] = {}
         self.task: Task | None = None
-        self.profile = EVERYTHING
+        self.profile: str | None = EVERYTHING
         self.view = profiles.ONLY
+        self._build()
+        self.timer = QTimer(self, interval=33)
+        self.timer.timeout.connect(self._tick)
+        self.timer.start()
 
+    # --- Armado -----------------------------------------------------------
+
+    def _build(self):
         self.message = label()
         self.message.hide()
         self.pages = QStackedWidget()
-        self.pages.addWidget(self._build_welcome())
-        self.pages.addWidget(self._build_progress())
-        self.pages.addWidget(self._build_song())
-
+        for page in (self._build_welcome(), self._build_progress(), self._build_song()):
+            self.pages.addWidget(page)
         root = QWidget()
         layout = QVBoxLayout(root)
-        layout.setContentsMargins(24, 18, 24, 20)
-        layout.setSpacing(14)
+        layout.setContentsMargins(24, 18, 24, 18)
+        layout.setSpacing(12)
         layout.addLayout(self._build_header())
         layout.addWidget(self.message)
         layout.addWidget(self.pages, 1)
@@ -71,46 +91,28 @@ class Window(QMainWindow):
         root.setFocusPolicy(Qt.StrongFocus)
         root.setFocus()
 
-        self.timer = QTimer(self, interval=33)
-        self.timer.timeout.connect(self._tick)
-        self.timer.start()
-
-    # --- Armado -----------------------------------------------------------
-
     def _build_header(self):
         self.model_buttons = {}
-        group = QButtonGroup(self)
+        group = QButtonGroup(self.pages)
         for info in models.MODELS.values():
-            button = QPushButton(info.title, checkable=True, focusPolicy=Qt.TabFocus)
-            button.setToolTip(info.note)
-            button.clicked.connect(self._model_chosen)
-            group.addButton(button)
-            self.model_buttons[info.id] = button
+            choice = button(str(info.title), self._model_chosen, checkable=True)
+            choice.setToolTip(str(info.note))
+            group.addButton(choice)
+            self.model_buttons[info.id] = choice
         self.select_model(DEFAULT_MODEL)
-        self.open_button = QPushButton("Abrir canción")
-        self.open_button.clicked.connect(self._choose_file)
-        about = QPushButton("Acerca de", focusPolicy=Qt.TabFocus)
-        about.clicked.connect(self._about)
+        self.open_button = button(tr("Abrir canción", "Open song"), self._choose_file)
+        self.language_button = button(tr("English", "Español"), self._switch_language)
         row = QHBoxLayout()
-        row.addWidget(label("PurePlay", "brand"))
+        row.addWidget(label(APP, "brand"))
         row.addStretch(1)
-        row.addWidget(label("Separar en", "muted"))
-        for button in self.model_buttons.values():
-            row.addWidget(button)
+        row.addWidget(label(tr("Separar en", "Split into"), "muted"))
+        for choice in self.model_buttons.values():
+            row.addWidget(choice)
         row.addSpacing(12)
         row.addWidget(self.open_button)
-        row.addWidget(about)
+        row.addWidget(self.language_button)
+        row.addWidget(button(tr("Acerca de", "About"), self._about))
         return row
-
-    def _about(self):
-        QMessageBox.about(
-            self, "Acerca de PurePlay",
-            f"<b>PurePlay {__version__}</b><p>Hecho por Nico Ludueña. Código abierto, con "
-            "licencia MIT.</p><p>La separación la hace Demucs, de Alexandre Défossez y Meta. "
-            "La ventana usa Qt y PySide6, con licencia LGPL-3.0.</p><p>Las licencias de todos "
-            "los componentes están en la carpeta <i>licenses</i> y en "
-            "<i>THIRD_PARTY_NOTICES.md</i>. No cubren los modelos, que se bajan del servidor "
-            "de sus autores.</p>")
 
     def _build_welcome(self):
         self.drop = QFrame(objectName="drop")
@@ -118,17 +120,18 @@ class Window(QMainWindow):
         layout.setSpacing(12)
         layout.addStretch(1)
         for text, name in (
-            ("Arrastrá una canción acá", "big"),
-            ("PurePlay la separa en instrumentos para que escuches y practiques cada parte.\n"
-             "Todo pasa en tu computadora: la canción no se sube a ningún lado.", "muted"),
+            (tr("Arrastrá una canción acá", "Drop a song here"), "big"),
+            (tr(f"{APP} la separa en instrumentos para que escuches y practiques cada parte.\n"
+                "Todo pasa en tu computadora: la canción no se sube a ningún lado.",
+                f"{APP} splits it into instruments so you can listen to and practise each part.\n"
+                "Everything happens on your computer: the song is never uploaded."), "muted"),
         ):
             line = label(text, name)
             line.setAlignment(Qt.AlignCenter)
             line.setMinimumWidth(640)
             layout.addWidget(line, alignment=Qt.AlignHCenter)
-        button = QPushButton("Elegir un archivo", objectName="primary")
-        button.clicked.connect(self._choose_file)
-        layout.addWidget(button, alignment=Qt.AlignHCenter)
+        layout.addWidget(button(tr("Elegir un archivo", "Choose a file"), self._choose_file,
+                                "primary"), alignment=Qt.AlignHCenter)
         layout.addStretch(1)
         return self.drop
 
@@ -138,8 +141,7 @@ class Window(QMainWindow):
         self.progress_note = label("", "muted")
         self.progress_bar = QProgressBar(textVisible=False)
         self.progress_bar.setFixedWidth(460)
-        cancel = QPushButton("Cancelar")
-        cancel.clicked.connect(self._cancel)
+        cancel = button(tr("Cancelar", "Cancel"), self._cancel)
         layout = QVBoxLayout(page)
         layout.setSpacing(16)
         layout.addStretch(1)
@@ -155,62 +157,132 @@ class Window(QMainWindow):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(14)
+        layout.setSpacing(12)
         self.title = label("", "title")
         layout.addWidget(self.title)
+        layout.addWidget(self._build_profiles())
+        panel = QFrame(objectName="panel")
+        self.rows_box = QVBoxLayout(panel)
+        self.rows_box.setContentsMargins(16, 8, 16, 8)
+        self.rows_box.setSpacing(4)
+        layout.addWidget(panel, 1)
+        layout.addWidget(self._build_practice())
+        layout.addLayout(self._build_transport())
+        return page
 
+    def _build_profiles(self):
         panel = QFrame(objectName="panel")
         box = QVBoxLayout(panel)
-        box.setContentsMargins(16, 14, 16, 14)
-        box.setSpacing(12)
+        box.setContentsMargins(16, 12, 16, 12)
+        box.setSpacing(10)
         self.profile_row = QHBoxLayout()
         self.profile_row.setSpacing(6)
         box.addLayout(self.profile_row)
         line = QHBoxLayout()
         line.setSpacing(6)
-        self.description = label("", "muted")
-        line.addWidget(self.description, 1)
+        self.guide = label("", "guide")
+        self.guide.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        self.guide.setMinimumHeight(52)  # tres renglones: el panel no salta al cambiar de perfil
+        line.addWidget(self.guide, 1)
+        line.addSpacing(12)
         self.view_buttons = {}
-        group = QButtonGroup(self)
+        group = QButtonGroup(self.pages)
         for view, text in VIEW_TITLES.items():
-            button = QPushButton(text, checkable=True, focusPolicy=Qt.TabFocus)
-            button.clicked.connect(lambda _, v=view: self.apply_profile(self.profile, v))
-            group.addButton(button)
-            self.view_buttons[view] = button
-            line.addWidget(button)
+            choice = button(str(text), lambda v=view: self.apply_profile(self.profile, v),
+                            checkable=True)
+            group.addButton(choice)
+            self.view_buttons[view] = choice
+            line.addWidget(choice, alignment=Qt.AlignTop)
         box.addLayout(line)
-        layout.addWidget(panel)
+        return panel
 
+    def _build_practice(self):
         panel = QFrame(objectName="panel")
-        self.rows_box = QVBoxLayout(panel)
-        self.rows_box.setContentsMargins(16, 10, 16, 10)
-        layout.addWidget(panel, 1)
+        row = QHBoxLayout(panel)
+        row.setContentsMargins(16, 8, 16, 8)
+        row.setSpacing(8)
+        row.addWidget(label(tr("Velocidad", "Speed")))
+        self.speed = QSlider(Qt.Horizontal)
+        self.speed.setRange(round(stretch.MIN_SPEED * 20), 20)  # de 5 en 5 %
+        self.speed.setPageStep(1)
+        self.speed.setValue(20)
+        self.speed.setFixedWidth(130)
+        self.speed.setAccessibleName(tr("Velocidad", "Speed"))
+        self.speed.setToolTip(tr("Más lento, con el mismo tono", "Slower, at the same pitch"))
+        self.speed.valueChanged.connect(self._speed_changed)
+        self.speed_text = label("100 %")
+        self.speed_text.setFixedWidth(48)
+        row.addWidget(self.speed)
+        row.addWidget(self.speed_text)
+        row.addSpacing(16)
+        self.loop_text = label("", "muted")
+        row.addWidget(self.loop_text, 1)
+        for text, tip, action in (
+            (tr("Desde acá", "Start here"),
+             tr("El fragmento empieza donde está la canción ahora",
+                "The passage starts at the current position"),
+             lambda: self._loop_edge(0)),
+            (tr("Hasta acá", "End here"),
+             tr("El fragmento termina donde está la canción ahora",
+                "The passage ends at the current position"),
+             lambda: self._loop_edge(1)),
+        ):
+            edge = button(text, action)
+            edge.setToolTip(tip)
+            row.addWidget(edge)
+        self.unloop = button(tr("No repetir", "Stop looping"), lambda: self.set_loop(None))
+        row.addWidget(self.unloop)
+        return panel
 
-        bar = QHBoxLayout()
-        bar.setSpacing(12)
-        self.play_button = QPushButton("Reproducir", objectName="primary")
+    def _build_transport(self):
+        self.play_button = button("", self.toggle_play, "primary")
         self.play_button.setMinimumWidth(110)
-        self.play_button.setToolTip("También con la barra espaciadora")
-        self.play_button.clicked.connect(self.toggle_play)
-        restart = QPushButton("Volver al inicio")
-        restart.clicked.connect(lambda: self._seek(0.0))
+        self.play_button.setToolTip(tr("También con la barra espaciadora", "Or press the space bar"))
         self.time = label("", "muted")
         self.time.setMinimumWidth(110)
-        self.export_button = QPushButton("Exportar lo que escucho")
-        self.export_button.clicked.connect(self._choose_export)
-        for widget in (self.play_button, restart, self.time):
-            bar.addWidget(widget)
-            widget.setFocusPolicy(Qt.TabFocus if widget is not self.time else Qt.NoFocus)
+        self.export_button = button(tr("Exportar lo que escucho", "Export what I hear"),
+                                    self._choose_export)
+        bar = QHBoxLayout()
+        bar.setSpacing(12)
+        bar.addWidget(self.play_button)
+        bar.addWidget(button(tr("Volver al inicio", "Back to start"), self._restart))
+        bar.addWidget(self.time)
         bar.addStretch(1)
         bar.addWidget(self.export_button)
-        layout.addLayout(bar)
-        return page
+        return bar
+
+    def _about(self):
+        QMessageBox.about(self, tr(f"Acerca de {APP}", f"About {APP}"), tr(
+            f"<b>{APP} {__version__}</b><p>Hecho por Nico Ludueña. Código abierto, con licencia "
+            "MIT.</p><p>La separación la hace Demucs, de Alexandre Défossez y Meta. La ventana "
+            "usa Qt y PySide6, con licencia LGPL-3.0.</p><p>Las licencias de todos los "
+            "componentes están en la carpeta <i>licenses</i> y en <i>THIRD_PARTY_NOTICES.md</i>. "
+            "No cubren los modelos, que se bajan del servidor de sus autores.</p>",
+            f"<b>{APP} {__version__}</b><p>Made by Nico Ludueña. Open source, MIT license.</p>"
+            "<p>Separation is done by Demucs, by Alexandre Défossez and Meta. The window uses Qt "
+            "and PySide6, under the LGPL-3.0 license.</p><p>The licenses of all components are in "
+            "the <i>licenses</i> folder and in <i>THIRD_PARTY_NOTICES.md</i>. They do not cover "
+            "the models, which are downloaded from their authors' server.</p>"))
+
+    def _switch_language(self):
+        """Rearma la ventana en el otro idioma, sin perder la canción ni la mezcla."""
+        i18n.set_language("en" if i18n.language() == "es" else "es")
+        settings.save_language(i18n.language())
+        model_id = self.model_id
+        mix = self.mix() if self.song else None
+        self._build()
+        self.select_model(model_id)
+        if self.song:
+            self._show_song()
+            self.apply_profile(self.profile, self.view, mix)
+            self.speed.setValue(round(self.player.speed * 20))
+            self._back()
 
     # --- Abrir y separar --------------------------------------------------
 
     def dragEnterEvent(self, event):
         urls = event.mimeData().urls()
-        if not self._busy() and len(urls) == 1 and urls[0].isLocalFile():
+        if not self.task and len(urls) == 1 and urls[0].isLocalFile():
             event.acceptProposedAction()
             self._highlight(True)
 
@@ -229,14 +301,17 @@ class Window(QMainWindow):
         self.drop.style().polish(self.drop)
 
     def _choose_file(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Elegir canción", "", FILE_FILTER)
+        name, _ = QFileDialog.getOpenFileName(
+            self, tr("Elegir canción", "Choose a song"), "",
+            tr("Audio (*.mp3 *.wav *.flac *.ogg);;Todos los archivos (*)",
+               "Audio (*.mp3 *.wav *.flac *.ogg);;All files (*)"))
         if name:
             self.open(Path(name))
 
     @property
     def model_id(self) -> str:
         """El modelo elegido arriba a la derecha."""
-        return next(m for m, button in self.model_buttons.items() if button.isChecked())
+        return next(m for m, choice in self.model_buttons.items() if choice.isChecked())
 
     def select_model(self, model_id: str):
         self.model_buttons[model_id].setChecked(True)
@@ -247,31 +322,40 @@ class Window(QMainWindow):
 
     def open(self, path: Path):
         """Abre una canción: la separa, o la recupera si ya estaba separada."""
-        if self._busy():
+        if self.task:
             return
         model_id = self.model_id
+        info = models.get_info(model_id)
         self._show_message("")
         if models.is_installed(model_id):
             self._separate(path, model_id)
-        elif self.confirm_download(models.get_info(model_id)):
-            self._start(f"Bajando el modelo de {models.get_info(model_id).title}",
-                        "Se hace una sola vez. Después PurePlay funciona sin internet.",
+        elif self.confirm_download(info):
+            self._start(tr(f"Bajando el modelo de {info.title}",
+                           f"Downloading the {info.title} model"),
+                        tr("Se hace una sola vez. Después funciona sin internet.",
+                           "This happens only once. After that it works offline."),
                         lambda progress, cancel: downloads.download(model_id, progress, cancel),
                         lambda _: self._separate(path, model_id))
         else:
             self._back()
 
     def confirm_download(self, info) -> bool:
+        size = f"{info.size / 1e6:.0f} MB"
         box = QMessageBox(self)
-        box.setWindowTitle("Falta bajar el modelo")
-        box.setText(f"Para separar en {info.title} hace falta un modelo de inteligencia "
-                    f"artificial de {info.size / 1e6:.0f} MB.")
-        box.setInformativeText(
-            "Es Demucs y se baja una sola vez desde el servidor de sus autores. Después, "
-            "PurePlay funciona sin internet.\n\nSus autores no definieron la licencia del "
-            "modelo: usalo para estudiar y practicar, no con fines comerciales.")
-        accept = box.addButton("Bajar", QMessageBox.AcceptRole)
-        box.addButton("Ahora no", QMessageBox.RejectRole)
+        box.setWindowTitle(APP)
+        box.setText(tr(
+            f"Para separar en {info.title} hace falta bajar un modelo de inteligencia "
+            f"artificial de {size}.",
+            f"Splitting into {info.title} requires downloading a {size} AI model."))
+        box.setInformativeText(tr(
+            f"Es Demucs y se baja una sola vez desde el servidor de sus autores. Después, {APP} "
+            "funciona sin internet.\n\nSus autores no definieron la licencia del modelo: usalo "
+            "para estudiar y practicar, no con fines comerciales.",
+            f"It is Demucs, downloaded once from its authors' server. After that, {APP} works "
+            "offline.\n\nIts authors have not defined a license for the model: use it to study "
+            "and practise, not commercially."))
+        accept = box.addButton(tr("Bajar", "Download"), QMessageBox.AcceptRole)
+        box.addButton(tr("Ahora no", "Not now"), QMessageBox.RejectRole)
         box.exec()
         return box.clickedButton() is accept
 
@@ -279,36 +363,42 @@ class Window(QMainWindow):
         def work(progress, cancel):
             song = self.library.get(path, model_id, progress, cancel)
             stems = song.load_stems()
-            return song, stems, {name: peaks(wav) for name, wav in stems.items()}
+            return song, {name: peaks(wav) for name, wav in stems.items()}, Player(stems)
 
-        self._start(f"Separando {path.stem}",
-                    "Puede tardar varios minutos. La próxima vez se abre enseguida.",
+        self._start(tr(f"Separando {path.stem}", f"Splitting {path.stem}"),
+                    tr("Puede tardar varios minutos. La próxima vez se abre enseguida.",
+                       "This can take several minutes. Next time it opens right away."),
                     work, lambda result: self._loaded(path, *result))
 
-    def _loaded(self, path, song, stems, heights):
+    def _loaded(self, path, song, heights, player):
         self._close_player()
-        self.path, self.song, self.stems = path, song, stems
-        self.player = Player(stems)
-        self.title.setText(path.stem)
+        self.path, self.song, self.heights, self.player = path, song, heights, player
+        self._show_song()
+        self.apply_profile(EVERYTHING)
+        self.speed.setValue(20)
+        self._back()
+
+    def _show_song(self):
+        """Arma las pistas y los perfiles de la canción abierta."""
+        self.title.setText(self.path.stem)
         while item := self.rows_box.takeAt(0):
             item.widget().deleteLater()
         self.rows = {}
-        top = max(float(h.max()) for h in heights.values()) or 1.0
+        top = max(float(h.max()) for h in self.heights.values()) or 1.0
         for name in STEMS:
-            if name in stems:
-                row = StemRow(name, heights[name] / top)
+            if name in self.heights:
+                row = StemRow(name, self.heights[name] / top)
                 row.changed.connect(self._mixed_by_hand)
                 row.wave.seeked.connect(self._seek)
+                row.wave.selected.connect(self._select)
+                row.wave.setToolTip(tr("Clic: ir a ese punto. Arrastrar: repetir ese fragmento.",
+                                       "Click: go there. Drag: loop that passage."))
                 self.rows[name] = row
                 self.rows_box.addWidget(row, 1)
         self._fill_profiles()
-        self.apply_profile(EVERYTHING)
-        self._back()
+        self._show_loop()
 
     # --- Tareas largas ----------------------------------------------------
-
-    def _busy(self) -> bool:
-        return self.task is not None
 
     def _start(self, title, note, work, on_success):
         if self.player:
@@ -317,7 +407,7 @@ class Window(QMainWindow):
         self.progress_title.setText(title)
         self.progress_note.setText(note)
         self.progress_bar.setRange(0, 0)  # animada hasta el primer avance
-        self.pages.setCurrentIndex(1)
+        self.pages.setCurrentIndex(PROGRESS)
         started = time.monotonic()
 
         def progress(done):
@@ -326,8 +416,10 @@ class Window(QMainWindow):
             elapsed = time.monotonic() - started
             if 0 < done < 1 and elapsed > 5:
                 minutes = elapsed / done * (1 - done) / 60
-                left = ("Falta menos de un minuto." if minutes < 1
-                        else f"Faltan unos {math.ceil(minutes)} minutos.")
+                count = math.ceil(minutes)
+                left = (tr("Falta menos de un minuto.", "Less than a minute left.")
+                        if minutes < 1 else
+                        tr(f"Faltan unos {count} minutos.", f"About {count} minutes left."))
                 self.progress_note.setText(f"{note}\n{left}")
 
         def finish(then):
@@ -347,20 +439,19 @@ class Window(QMainWindow):
         task.start()
 
     def _set_busy(self, busy: bool):
-        self.open_button.setEnabled(not busy)
-        for button in self.model_buttons.values():
-            button.setEnabled(not busy)
+        for widget in (self.open_button, self.language_button, *self.model_buttons.values()):
+            widget.setEnabled(not busy)
 
     def _cancel(self):
         if self.task:
-            self.progress_note.setText("Cancelando...")
+            self.progress_note.setText(tr("Cancelando...", "Cancelling..."))
             self.task.requestInterruption()
 
     def _back(self):
         """Vuelve a la canción abierta, o al inicio si no hay ninguna."""
         if self.song:
             self.select_model(self.song.model_id)
-        self.pages.setCurrentIndex(2 if self.song else 0)
+        self.pages.setCurrentIndex(SONG if self.song else WELCOME)
         self.centralWidget().setFocus()
 
     def _show_message(self, text: str, error: bool = False):
@@ -376,50 +467,56 @@ class Window(QMainWindow):
             if item.widget():
                 item.widget().deleteLater()
         self.profile_buttons = {}
-        choices = [(EVERYTHING, "Todo")]
-        choices += [(p.id, p.title) for p in profiles.available(self.stems)]
+        choices = [(EVERYTHING, tr("Todo", "Full song"))]
+        choices += [(p.id, str(p.title)) for p in profiles.available(self.heights)]
         for profile_id, title in choices:
-            button = QPushButton(title, checkable=True, focusPolicy=Qt.TabFocus)
-            button.clicked.connect(lambda _, p=profile_id: self.apply_profile(p))
-            self.profile_buttons[profile_id] = button
-            self.profile_row.addWidget(button)
+            choice = button(title, lambda p=profile_id: self.apply_profile(p), checkable=True)
+            self.profile_buttons[profile_id] = choice
+            self.profile_row.addWidget(choice)
         self.profile_row.addStretch(1)
 
-    def apply_profile(self, profile_id: str, view: str | None = None):
-        """Acomoda las pistas según un perfil, sin volver a separar."""
-        if profile_id == EVERYTHING:
-            views, mix, text = (), mixer.Mix(), "La canción completa."
-        else:
+    def apply_profile(self, profile_id: str | None, view: str | None = None,
+                      mix: mixer.Mix | None = None):
+        """Acomoda las pistas según un perfil, sin volver a separar.
+
+        Con `mix` se muestra esa mezcla en vez de la del perfil; `None` es una mezcla propia.
+        """
+        views, guide, own = (), profiles.FULL_SONG, mixer.Mix()
+        if profile_id is None:
+            guide = Text("Mezcla propia. Bajá de a poco la pista que estás aprendiendo, hasta "
+                         "poder tocarla sin guía.",
+                         "Your own mix. Gradually lower the track you are learning until you "
+                         "can play it without a guide.")
+        elif profile_id != EVERYTHING:
             profile = profiles.get(profile_id)
-            views, text = profile.views, profile.description
-            self.view = view or (self.view if self.view in views else views[0])
-            mix = profile.mix(self.view)
+            views = profile.views
+            view = view or self.view
+            self.view = view if view in views else views[0]
+            guide, own = profile.guide[self.view], profile.mix(self.view)
         self.profile = profile_id
-        for name, row in self.rows.items():
-            for widget, value in ((row.mute, name in mix.muted), (row.solo, name in mix.solo)):
-                widget.blockSignals(True)
-                widget.setChecked(value)
-                widget.blockSignals(False)
-            row.volume.blockSignals(True)
-            row.volume.setValue(100)
-            row.volume.blockSignals(False)
-            row.percent.setText("100 %")
-        for key, button in self.profile_buttons.items():
-            button.setChecked(key == profile_id)
-        self.description.setText(text)
-        for key, button in self.view_buttons.items():
-            button.setVisible(len(views) > 1)
-            button.setChecked(key == self.view)
+        self._show_mix(mix or own)
+        for key, choice in self.profile_buttons.items():
+            choice.setChecked(key == profile_id)
+        for key, choice in self.view_buttons.items():
+            choice.setVisible(len(views) > 1)
+            choice.setChecked(key == self.view)
+        self.guide.setText(str(guide))
         self._update_gains()
 
+    def _show_mix(self, mix: mixer.Mix):
+        for name, row in self.rows.items():
+            volume = round(mix.volume.get(name, 1.0) * 100)
+            for widget in (row.mute, row.solo, row.volume):
+                widget.blockSignals(True)
+            row.mute.setChecked(name in mix.muted)
+            row.solo.setChecked(name in mix.solo)
+            row.volume.setValue(volume)
+            for widget in (row.mute, row.solo, row.volume):
+                widget.blockSignals(False)
+            row.percent.setText(f"{volume} %")
+
     def _mixed_by_hand(self):
-        self.profile = None
-        for button in self.profile_buttons.values():
-            button.setChecked(False)
-        for button in self.view_buttons.values():
-            button.hide()
-        self.description.setText("Mezcla propia.")
-        self._update_gains()
+        self.apply_profile(None, mix=self.mix())
 
     def mix(self) -> mixer.Mix:
         return mixer.Mix(
@@ -435,10 +532,10 @@ class Window(QMainWindow):
             row.wave.set_level(gains[name])
         self.export_button.setEnabled(any(gains.values()))
 
-    # --- Reproducción -----------------------------------------------------
+    # --- Reproducción y práctica ------------------------------------------
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Space and self.pages.currentIndex() == 2:
+        if event.key() == Qt.Key_Space and self.pages.currentIndex() == SONG:
             self.toggle_play()
         else:
             super().keyPressEvent(event)
@@ -449,16 +546,60 @@ class Window(QMainWindow):
         except PurePlayError as error:
             self._show_message(str(error), error=True)
 
-    def _seek(self, progress: float):
-        self.player.seek(progress * self.player.frames)
+    def _seek(self, fraction: float):
+        frame = fraction * self.player.frames
+        loop = self.player.loop
+        if loop and not loop[0] <= frame < loop[1]:
+            self.set_loop(None)  # ir a otra parte es dejar de practicar el fragmento
+        self.player.seek(frame)
+
+    def _restart(self):
+        self.player.seek(self.player.loop[0] if self.player.loop else 0)
+
+    def _speed_changed(self, value: int):
+        self.speed_text.setText(f"{value * 5} %")
+        self.player.set_speed(value / 20)
+
+    def set_loop(self, loop: tuple[int, int] | None):
+        """Repite un tramo de la canción, en muestras, o deja de repetir."""
+        if loop:
+            start = min(max(int(loop[0]), 0), max(self.player.frames - MIN_LOOP, 0))
+            loop = (start, min(max(int(loop[1]), start + MIN_LOOP), self.player.frames))
+        self.player.set_loop(loop)
+        self._show_loop()
+
+    def _select(self, start: float, end: float):
+        self.set_loop((start * self.player.frames, end * self.player.frames))
+        self.player.seek(self.player.loop[0])
+
+    def _loop_edge(self, edge: int):
+        here = self.player.position
+        start, end = self.player.loop or (0, self.player.frames)
+        if edge == 0:
+            self.set_loop((here, end if end > here else self.player.frames))
+        else:
+            self.set_loop((start if start < here else 0, here))
+
+    def _show_loop(self):
+        loop = self.player.loop
+        for row in self.rows.values():
+            row.wave.set_loop(tuple(f / self.player.frames for f in loop) if loop else None)
+        self.unloop.setVisible(bool(loop))
+        self.loop_text.setText(
+            tr(f"Repitiendo de {clock(loop[0])} a {clock(loop[1])}",
+               f"Looping {clock(loop[0])} to {clock(loop[1])}") if loop else
+            tr("Para repetir un fragmento, arrastrá sobre el dibujo",
+               "To loop a passage, drag across the waveform"))
 
     def _tick(self):
-        if not self.player or self.pages.currentIndex() != 2:
+        if not self.player or self.pages.currentIndex() != SONG:
             return
-        self.play_button.setText("Pausar" if self.player.playing else "Reproducir")
-        self.time.setText(f"{clock(self.player.position)} / {clock(self.player.frames)}")
+        position = self.player.position
+        self.play_button.setText(tr("Pausar", "Pause") if self.player.playing
+                                 else tr("Reproducir", "Play"))
+        self.time.setText(f"{clock(position)} / {clock(self.player.frames)}")
         for row in self.rows.values():
-            row.wave.set_progress(self.player.position / self.player.frames)
+            row.wave.set_progress(position / self.player.frames)
 
     def _close_player(self):
         if self.player:
@@ -469,34 +610,46 @@ class Window(QMainWindow):
 
     def export_name(self) -> str:
         if self.profile is None:
-            suffix = "mezcla"
+            suffix = tr("mezcla", "mix")
         elif self.profile == EVERYTHING:
-            suffix = "completa"
+            suffix = tr("completa", "full")
         else:
             profile = profiles.get(self.profile)
-            suffix = profile.title.lower()
+            suffix = str(profile.title).lower()
             if len(profile.views) > 1:
-                suffix = ("solo " if self.view == profiles.ONLY else "sin ") + suffix
+                suffix = (tr("solo ", "only ") if self.view == profiles.ONLY
+                          else tr("sin ", "no ")) + suffix
+        if self.player.loop:
+            suffix += tr(" - fragmento", " - passage")
+        if self.player.speed < 1:
+            suffix += f" - {self.player.speed:.0%}"
         return f"{safe_name(self.path.stem)} - {suffix}.wav"
 
     def _choose_export(self):
         name, _ = QFileDialog.getSaveFileName(
-            self, "Exportar lo que escucho", str(self.path.with_name(self.export_name())),
+            self, self.export_button.text(), str(self.path.with_name(self.export_name())),
             "WAV (*.wav);;FLAC (*.flac)")
         if name:
             self.export(Path(name))
 
     def export(self, target: Path):
-        stems, mix = self.stems, self.mix()
+        """Guarda la mezcla tal como suena: con su volumen, velocidad y fragmento."""
+        player, gains = self.player, self.player.gains
+        start, end = player.loop or (0, player.frames)
+
+        def work(progress, cancel):
+            return audio.save(target, stretch.render(player.data, player.onsets, gains,
+                                                     player.speed, start, end, progress, cancel))
 
         def done(gain):
-            note = "" if gain == 1.0 else f" Se bajó el volumen al {gain:.0%} para que no sature."
-            self._show_message(f"Listo: {target}.{note}")
+            note = "" if gain == 1.0 else tr(
+                f" Se bajó el volumen al {gain:.0%} para que no sature.",
+                f" Volume was lowered to {gain:.0%} to avoid clipping.")
+            self._show_message(tr(f"Listo: {target}.{note}", f"Saved: {target}.{note}"))
             self._back()
 
         self._show_message("")
-        self._start("Exportando", target.name,
-                    lambda *_: audio.save(target, mixer.render(stems, mix)), done)
+        self._start(tr("Exportando", "Exporting"), target.name, work, done)
 
     def closeEvent(self, event):
         if self.task:

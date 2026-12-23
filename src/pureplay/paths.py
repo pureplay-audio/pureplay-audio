@@ -1,4 +1,4 @@
-"""Dónde guarda PurePlay sus datos. Nunca junto al programa, que puede ser de solo lectura."""
+"""Dónde guarda PurePlay Audio sus datos. Nunca junto al programa, que puede ser de solo lectura."""
 
 import os
 import sys

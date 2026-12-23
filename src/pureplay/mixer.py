@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .errors import MixError
+from .i18n import tr
 
 MAX_GAIN = 2.0
 
@@ -22,13 +23,13 @@ class Mix:
         """Ganancia real de cada pista. Silenciar le gana a solo."""
         stems = tuple(stems)
         if unknown := (set(self.volume) | self.muted | self.solo) - set(stems):
-            raise MixError(
-                f"Esta canción no tiene la pista: {', '.join(sorted(unknown))}. "
-                f"Tiene: {', '.join(stems)}."
-            )
+            names, have = ", ".join(sorted(unknown)), ", ".join(stems)
+            raise MixError(tr(f"Esta canción no tiene la pista: {names}. Tiene: {have}.",
+                              f"This song has no such track: {names}. It has: {have}."))
         for name, value in self.volume.items():
             if not 0.0 <= value <= MAX_GAIN:
-                raise MixError(f"El volumen de {name} tiene que estar entre 0 y {MAX_GAIN:g}.")
+                raise MixError(tr(f"El volumen de {name} tiene que estar entre 0 y {MAX_GAIN:g}.",
+                                  f"The volume of {name} must be between 0 and {MAX_GAIN:g}."))
         return {
             s: 0.0 if s in self.muted or (self.solo and s not in self.solo)
             else self.volume.get(s, 1.0)

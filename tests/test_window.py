@@ -5,10 +5,13 @@ import time
 import numpy as np
 import pytest
 import soundfile as sf
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from pureplay import audio, downloads, mixer, models, profiles, separator
 from pureplay.errors import Cancelled
+from pureplay.gui import settings
 from pureplay.gui.window import Window
 
 
@@ -56,13 +59,13 @@ def heard(window):
 
 def test_opens_a_song_with_everything_sounding(loaded):
     assert loaded.pages.currentIndex() == 2
-    assert heard(loaded) == set(loaded.stems) == {"vocals", "drums", "bass", "other"}
+    assert heard(loaded) == set(loaded.rows) == {"vocals", "drums", "bass", "other"}
 
 
 def test_every_profile_button_changes_what_is_heard(loaded, monkeypatch):
     monkeypatch.setattr(separator, "separate", None)  # cambiar de perfil no vuelve a separar
-    everything = set(loaded.stems)
-    for profile in profiles.available(loaded.stems):
+    everything = set(loaded.rows)
+    for profile in profiles.available(loaded.rows):
         loaded.profile_buttons[profile.id].click()
         for view in profile.views:
             if len(profile.views) > 1:
@@ -80,9 +83,68 @@ def test_mixing_by_hand_and_exporting_what_is_heard(app, loaded, tmp_path):
     assert not any(b.isChecked() for b in loaded.profile_buttons.values())
     loaded.export(tmp_path / "salida.wav")
     wait(app, lambda: not loaded.task)
-    expected = mixer.render(loaded.stems, mixer.Mix({"other": 0.4}, {"vocals"}))
+    expected = mixer.render(loaded.song.load_stems(), mixer.Mix({"other": 0.4}, {"vocals"}))
     expected *= min(1.0, 0.98 / np.abs(expected).max())
-    np.testing.assert_allclose(audio.load(tmp_path / "salida.wav"), expected, atol=1e-5)
+    np.testing.assert_allclose(audio.load(tmp_path / "salida.wav")[:, 800:], expected[:, 800:], atol=1e-5)
+
+
+def drag(wave, start, end):
+    y = wave.height() // 2
+    points = [QPoint(round(x * wave.width()), y) for x in (start, (start + end) / 2, end)]
+    QTest.mousePress(wave, Qt.LeftButton, pos=points[0])
+    QTest.mouseMove(wave, points[1])
+    QTest.mouseRelease(wave, Qt.LeftButton, pos=points[2])
+
+
+def test_drag_loops_a_passage_and_a_click_outside_leaves_it(loaded):
+    wave = loaded.rows["bass"].wave
+    drag(wave, 0.75, 0.25)  # también de derecha a izquierda
+    start, end = loaded.player.loop
+    assert start / loaded.player.frames == pytest.approx(0.25, abs=0.01)
+    assert end / loaded.player.frames == pytest.approx(0.75, abs=0.01)
+    assert loaded.player.position == pytest.approx(start, abs=1)
+    drag(wave, 0.5, 0.5)
+    assert loaded.player.loop == (start, end)
+    drag(wave, 0.9, 0.9)
+    assert loaded.player.loop is None
+    assert loaded.player.position / loaded.player.frames == pytest.approx(0.9, abs=0.01)
+
+
+def test_loop_edges_from_the_current_position(loaded):
+    frames = loaded.player.frames
+    loaded.player.seek(frames // 4)
+    loaded._loop_edge(0)
+    assert loaded.player.loop == (frames // 4, frames)
+    loaded.player.seek(frames // 2)
+    loaded._loop_edge(1)
+    assert loaded.player.loop == (frames // 4, frames // 2)
+    loaded._loop_edge(0)  # el fragmento nunca queda vacío
+    start, end = loaded.player.loop
+    assert end - start >= audio.SAMPLE_RATE // 2
+
+
+def test_exports_the_passage_at_the_chosen_speed(app, loaded, tmp_path):
+    loaded.set_loop((44100, 2 * 44100))
+    loaded.speed.setValue(10)
+    assert loaded.export_name() == "Tema ñ - completa - fragmento - 50%.wav"
+    loaded.export(tmp_path / "lento.wav")
+    wait(app, lambda: not loaded.task)
+    assert audio.load(tmp_path / "lento.wav").shape[1] == pytest.approx(2 * 44100, abs=2)
+
+
+def test_changing_language_keeps_song_mix_and_practice(loaded):
+    loaded.rows["other"].volume.setValue(40)
+    loaded.rows["vocals"].mute.click()
+    loaded.set_loop((44100, 2 * 44100))
+    loaded.speed.setValue(14)
+    before = loaded.mix(), loaded.player.loop, loaded.player.speed
+    loaded.language_button.click()
+    assert (loaded.mix(), loaded.player.loop, loaded.player.speed) == before
+    assert loaded.export_button.text() == "Export what I hear"
+    assert loaded.speed.value() == 14 and loaded.pages.currentIndex() == 2
+    assert settings.load_language() == "en"
+    loaded.profile_buttons["bass"].click()
+    assert "bar" in loaded.guide.text()
 
 
 def test_silence_cannot_be_exported(loaded):

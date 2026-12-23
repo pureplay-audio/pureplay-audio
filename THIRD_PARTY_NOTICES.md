@@ -1,6 +1,6 @@
 # Componentes de terceros
 
-El código de PurePlay es MIT (ver `LICENSE`). El paquete de Windows incluye además
+El código de PurePlay Audio es MIT (ver `LICENSE`). El paquete de Windows incluye además
 estos componentes, cada uno con su propia licencia. Los textos completos están en la
 carpeta `licenses/` del paquete.
 
@@ -22,7 +22,7 @@ otra versión compatible.
 
 ## Modelos
 
-Los modelos `htdemucs` y `htdemucs_6s` **no** forman parte de PurePlay ni se
+Los modelos `htdemucs` y `htdemucs_6s` **no** forman parte de PurePlay Audio ni se
 distribuyen con él: el programa los baja del servidor de sus autores, una vez y con
-aviso. La licencia MIT de PurePlay no los cubre. Sus autores indican que la licencia
+aviso. La licencia MIT de PurePlay Audio no los cubre. Sus autores indican que la licencia
 de los modelos no está definida.

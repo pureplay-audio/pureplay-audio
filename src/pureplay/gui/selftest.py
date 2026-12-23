@@ -1,4 +1,4 @@
-"""Prueba del programa ya empaquetado: `PurePlay --autoprueba cancion carpeta`.
+"""Prueba del programa ya empaquetado: `"PurePlay Audio" --autoprueba cancion carpeta`.
 
 Recorre lo mismo que haría una persona y deja capturas y un resultado.txt.
 """
@@ -44,11 +44,17 @@ def run(app, window, song: Path, out: Path) -> int:
                          f"{time.monotonic() - start:.0f} s")
             window.player.seek(window.player.frames // 3)
             window.apply_profile("bass", profiles.PLAYALONG)
+            frames = window.player.frames
+            window.set_loop((frames // 4, frames // 2))
+            window.speed.setValue(12)
             shot(f"{number}-{model_id}")
+        window.language_button.click()
+        shot("4-otro-idioma")
         window.export(out / "sin bajo.wav")
         wait(lambda: not window.task, 120)
-        if audio.load(out / "sin bajo.wav").shape[1] != window.song.frames:
-            raise RuntimeError("La exportación no tiene el largo de la canción")
+        length = audio.load(out / "sin bajo.wav").shape[1]
+        if abs(length - window.song.frames / 4 / 0.6) > audio.SAMPLE_RATE / 50:
+            raise RuntimeError(f"La exportación tiene un largo inesperado: {length}")
         lines.append("exportación: bien")
         try:
             before = window.player.position

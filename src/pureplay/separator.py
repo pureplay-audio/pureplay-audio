@@ -32,7 +32,7 @@ def separate(
     def callback(event):
         nonlocal done
         if should_cancel and should_cancel():
-            raise Cancelled("Separación cancelada.")
+            raise Cancelled("")
         if event["state"] == "end":
             done += 1
             if on_progress:
