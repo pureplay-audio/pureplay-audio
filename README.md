@@ -61,7 +61,8 @@ pytest
 Las pruebas bloquean la red. Las marcadas `model` usan los modelos reales y se
 saltean si no están descargados.
 
-## Licencias
+## Modelos y licencias
 
-El código de Demucs es MIT. Los términos de los modelos entrenados no están claros:
-hay que resolverlo antes de distribuir un paquete que los incluya.
+El código de Demucs es MIT, pero su autor aclara que la licencia de los modelos
+entrenados no está definida. Por eso este repositorio no los incluye: se bajan una
+sola vez desde el servidor oficial. ffmpeg tampoco se distribuye.

@@ -20,7 +20,7 @@ def separate(
 ) -> dict[str, np.ndarray]:
     """Devuelve cada pista como (2, muestras), con el mismo largo que la entrada."""
     mix = torch.from_numpy(wav)
-    # Demucs espera la entrada normalizada; la v1 omitía este paso.
+    # Demucs se usa con la entrada normalizada, igual que en su propia API.
     ref = mix.mean(0)
     mean, std = ref.mean(), ref.std(correction=0) + 1e-8
 

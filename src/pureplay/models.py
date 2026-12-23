@@ -16,11 +16,7 @@ class ModelInfo:
     filename: str
     stems: tuple[str, ...]  # en el orden en que los devuelve el modelo
     note: str
-
-    @property
-    def checksum(self) -> str:
-        """Comienzo del SHA-256, que Demucs publica dentro del nombre del archivo."""
-        return self.filename.rsplit("-", 1)[1].removesuffix(".th")
+    sha256: str  # cargar un .th ejecuta código: solo se acepta el archivo original
 
     @property
     def url(self) -> str:
@@ -35,11 +31,13 @@ MODELS = {
             "htdemucs", "4 pistas", "955717e8-8726e21a.th",
             ("drums", "bass", "other", "vocals"),
             "Voz, bajo, batería y otros.",
+            "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4",
         ),
         ModelInfo(
             "htdemucs_6s", "6 pistas", "5c90dfd2-34c22ccb.th",
             ("drums", "bass", "other", "vocals", "guitar", "piano"),
             "Suma guitarra y piano. Es experimental: el piano suele salir con artefactos.",
+            "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd",
         ),
     )
 }
@@ -62,7 +60,7 @@ def models_dir() -> Path:
 
 def file_matches(path: Path, info: ModelInfo) -> bool:
     with open(path, "rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest().startswith(info.checksum)
+        return hashlib.file_digest(f, "sha256").hexdigest() == info.sha256
 
 
 def load(model_id: str):
