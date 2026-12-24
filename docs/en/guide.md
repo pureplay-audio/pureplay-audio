@@ -24,7 +24,7 @@
    other one adds guitar and piano, but is experimental.
 2. Drag a song onto the window, or choose **Open song**. Open one song at a time.
 3. The first time you use each mode, the app asks permission to download its model: 84 MB for
-   4 tracks and 55 MB for 6. After that it works offline.
+   4 tracks and 55 MB for 6. It is downloaded only once.
 4. Wait for it to finish. The app estimates the time left, and you can cancel at any point.
 
 Splitting takes a few minutes, depending on your computer. For reference, a song lasting 4:16

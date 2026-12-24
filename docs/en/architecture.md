@@ -98,7 +98,9 @@ are logged to `pureplay.log`. In both cases, a song that was open stays open.
 ## Known limits
 
 - **Memory:** every track of the open song is loaded into memory. There is no length limit, so a
-  very long recording can exhaust it. This has yet to be measured on an 8 GB computer.
+  very long recording can exhaust it. In a simulated
+  8 GB Windows machine, a 4-minute song used up to 2 GB; this is still to be confirmed on a real
+  computer.
 - **CPU only:** the graphics card is not used.
 - **6 tracks:** adding up the tracks does not exactly rebuild the original song.
 - **Percussion:** none of the models in the catalogue separates its instruments.

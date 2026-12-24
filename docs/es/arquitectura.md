@@ -97,7 +97,9 @@ sigue abierta.
 ## Límites conocidos
 
 - **Memoria:** todas las pistas de la canción abierta se cargan en memoria. No hay un límite de
-  duración, así que una grabación muy larga puede agotarla. Falta medirlo en un equipo de 8 GB.
+  duración, así que una grabación muy larga puede agotarla. En una
+  simulación de Windows con 8 GB, una canción de 4 minutos usó hasta 2 GB; falta confirmarlo en
+  una computadora real.
 - **Solo CPU:** no se aprovecha la placa de video.
 - **6 pistas:** la suma de las pistas no reconstruye exactamente la canción original.
 - **Percusión:** ningún modelo de los incluidos en el catálogo separa sus instrumentos.
