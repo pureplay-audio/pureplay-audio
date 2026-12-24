@@ -1,0 +1,51 @@
+# Prueba el instalador ya armado en equipos simulados, con una canción de 4 minutos.
+name: Equipos simulados
+
+on:
+  push:
+    branches: ["equipos-*"]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  CORRIDA: "51572775274" # de dónde sale el instalador
+  PYTHONUTF8: "1"
+
+jobs:
+  equipo:
+    name: ${{ matrix.memoria }} GB, ${{ matrix.ocupado }} ocupados, ${{ matrix.hilos }} hilos
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { memoria: 16, ocupado: 0, hilos: 4 }
+          - { memoria: 8, ocupado: 0, hilos: 4 }
+          - { memoria: 8, ocupado: 0, hilos: 2 }
+          - { memoria: 8, ocupado: 2, hilos: 2 }
+          - { memoria: 4, ocupado: 0, hilos: 2 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.CORRIDA }}
+          github-token: ${{ github.token }}
+          path: bajado
+      - name: Instalar
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem bajado -Recurse -Filter "Instalar*.exe").FullName
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER' -Wait -PassThru
+          exit $p.ExitCode
+      - name: Separar 4 minutos en 4 y en 6 pistas
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+          Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize
+          $song = (Get-ChildItem bajado/cancion -Filter *.wav).FullName
+          python packaging/equipo.py "$env:LOCALAPPDATA\Programs\PurePlay Audio\PurePlay Audio.exe" $song resultado --memoria ${{ matrix.memoria }} --ocupado ${{ matrix.ocupado }} --hilos ${{ matrix.hilos }}
