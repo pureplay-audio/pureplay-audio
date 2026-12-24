@@ -385,7 +385,7 @@ class Window(QMainWindow):
             return song, {name: peaks(wav) for name, wav in stems.items()}, Player(stems)
 
         self._start(tr(f"Separando {path.stem}", f"Splitting {path.stem}"),
-                    tr("Puede tardar varios minutos.", "This can take several minutes."),
+                    tr("Afinando el oído...", "Tuning our ears..."),
                     work, lambda result: self._loaded(path, *result))
 
     def _loaded(self, path, song, heights, player):
@@ -435,10 +435,11 @@ class Window(QMainWindow):
             if 0 < done < 1 and elapsed > 5:
                 minutes = elapsed / done * (1 - done) / 60
                 count = math.ceil(minutes)
-                left = (tr("Falta menos de un minuto.", "Less than a minute left.")
+                left = (tr("falta menos de un minuto.", "less than a minute left.")
                         if minutes < 1 else
-                        tr(f"Faltan unos {count} minutos.", f"About {count} minutes left."))
-                self.progress_note.setText(f"{note}\n{left}")
+                        tr(f"faltan unos {count} minutos.", f"about {count} minutes left."))
+                self.progress_note.setText(f"{note} {left}" if note.endswith("...")
+                                           else f"{note}\n{left.capitalize()}")
 
         def finish(then):
             def slot(*args):

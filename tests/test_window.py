@@ -1,6 +1,7 @@
 import hashlib
 import io
 import time
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -225,3 +226,20 @@ def test_uses_the_website_font(app):
     style.apply(app)
     assert "Inter" in QFontDatabase.families()
     assert not app.windowIcon().isNull()
+
+
+def test_waiting_message_says_how_much_is_left(app, window, monkeypatch):
+    clock = iter((0, 60))  # un minuto para el primer cuarto
+    monkeypatch.setattr("pureplay.gui.window.time", SimpleNamespace(monotonic=lambda: next(clock)))
+    release = []
+
+    def work(progress, cancel):
+        progress(0.25)
+        while not release:
+            time.sleep(0.01)
+
+    window._start("", "Afinando el oído...", work, lambda _: None)
+    wait(app, lambda: "faltan" in window.progress_note.text())
+    assert window.progress_note.text() == "Afinando el oído... faltan unos 3 minutos."
+    release.append(True)
+    wait(app, lambda: not window.task)
