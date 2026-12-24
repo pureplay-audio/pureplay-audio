@@ -1,80 +1,64 @@
 # PurePlay Audio
 
-Herramienta para escuchar en detalle cada instrumento de una canción, hecha para
-músicos. Separa la canción en pistas y después permite silenciarlas, dejarlas
-solas o cambiarles el volumen. La canción nunca sale de la computadora.
+**Español** · [English](README.en.md)
 
-> **Estado: 2.0 en desarrollo.** Están el motor, la ventana, la parte didáctica
-> y el instalador de Windows (etapas 1 a 4). Falta la publicación. El código de la v1.0 está en `legacy/`
-> y `docs/` todavía describe esa versión.
+PurePlay Audio separa una canción en voz, batería, bajo y otras pistas para que un músico
+pueda escuchar y practicar cada parte. Es gratis, de código abierto y procesa todo en tu
+computadora: la canción no se sube a ningún lado.
 
-## Cómo funciona
+![Ventana de PurePlay Audio con una canción separada en 4 pistas, el bajo silenciado y un fragmento en repetición](docs/img/ventana-es.png)
 
-1. [Demucs](https://github.com/adefossez/demucs) separa la canción **una sola vez** y
-   las pistas quedan guardadas en una biblioteca.
-2. Cada perfil es una forma de mezclar esas pistas, así que cambiar de perfil no
-   vuelve a procesar la canción.
-3. Para practicar se puede repetir un fragmento y bajar la velocidad hasta el 50 % sin
-   cambiar el tono. Cada perfil explica qué escuchar y cómo practicarlo.
+> **Estado: 2.0 en desarrollo.** Todavía no hay una descarga pública. Falta probarla en una
+> computadora con 8 GB de memoria y con músicos que no la conozcan.
 
-La ventana está en español e inglés.
+## Qué podés hacer
 
-| Modelo | Pistas |
+- **Escuchar una parte sola** o tocar encima de la canción sin ella.
+- **Armar tu mezcla:** silenciar pistas, dejarlas solas o bajarles el volumen mientras suenan.
+- **Repetir un fragmento** y bajar la velocidad hasta el 50 % sin cambiar el tono.
+- **Seguir una guía** en cada perfil, con qué escuchar o cómo practicarlo.
+- **Exportar lo que escuchás** a WAV o FLAC.
+
+La canción se separa una sola vez y queda guardada. Cambiar de perfil es inmediato.
+
+## Qué necesitás
+
+| | |
 | --- | --- |
-| `htdemucs` | voz, bajo, batería, otros |
-| `htdemucs_6s` (experimental) | las anteriores, más guitarra y piano |
+| Sistema | Windows 10 (versión 1809) o posterior, de 64 bits |
+| Disco | unos 700 MB para el programa y los modelos, más unos 200 MB por canción |
+| Memoria | 16 GB probados; 8 GB todavía sin probar |
+| Placa de video | no hace falta |
+| Internet | solo para bajar cada modelo, la primera vez que lo usás |
 
-| Perfil | Qué se escucha |
+## Qué esperar de la separación
+
+La separación la hace un modelo de inteligencia artificial, [Demucs](https://github.com/adefossez/demucs),
+y no es perfecta: en una pista pueden colarse restos de otra.
+
+| Modo | Pistas | Cuándo conviene |
+| --- | --- | --- |
+| 4 pistas | voz, batería, bajo, otros | es el más preciso |
+| 6 pistas | las anteriores, guitarra y piano | es experimental; el piano suele salir con ruidos |
+
+No separa cada instrumento de percusión. Congas, bongó y otras percusiones suelen quedar
+juntas en la pista de batería.
+
+## Documentación
+
+| Si querés | Leé |
 | --- | --- |
-| `vocals` `bass` `drums` `other` `guitar` `piano` | esa pista sola, o la canción sin ella |
-| `groove` | batería y bajo |
-| `karaoke` | todo menos la voz |
-| `trio` | guitarra, bajo y batería |
-
-`guitar`, `piano` y `trio` necesitan el modelo de 6 pistas.
-
-## Preparación
-
-Hace falta Python 3.11 o posterior.
-
-```
-pip install -e .[dev]
-pureplay-ventana
-```
-
-La primera vez, la ventana pide permiso para bajar el modelo. Es el único momento en
-que usa internet. Los modelos y las canciones separadas quedan en la carpeta de datos
-del usuario (`%LOCALAPPDATA%\PurePlay` en Windows).
-
-Lee WAV, FLAC, MP3 y OGG. Para otros formatos, como M4A, usa ffmpeg si está instalado.
-
-## Línea de comandos
-
-```
-pureplay bajar-modelos
-pureplay perfiles
-pureplay separar tema.mp3 --modelo htdemucs_6s
-pureplay exportar tema.mp3 --perfil bass
-pureplay exportar tema.mp3 --silenciar vocals bass --volumen other=0.5
-```
-
-## Pruebas
-
-```
-pytest
-```
-
-Las pruebas bloquean la red. Las marcadas `model` usan los modelos reales y se
-saltean si no están descargados.
-
-El instalador de Windows (`packaging/instalador.iss`) se arma y se prueba en GitHub Actions
-(`.github/workflows/windows.yml`). Instala solo para el usuario, sin permisos de administrador.
+| instalar y usar la app, o resolver un problema | [Guía de uso](docs/es/guia.md) |
+| ejecutarla desde el código, usar la línea de comandos o armar el instalador | [Desarrollo](docs/es/desarrollo.md) |
+| entender cómo está hecha y por qué | [Arquitectura](docs/es/arquitectura.md) |
+| avisar de un error o proponer un cambio | [Cómo colaborar](CONTRIBUTING.md) |
+| ver qué cambió entre versiones | [Historial de cambios](CHANGELOG.md) |
 
 ## Licencia
 
-El código de PurePlay Audio es [MIT](LICENSE). Los componentes incluidos en el paquete de
-Windows están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+El código es [MIT](LICENSE), de Nico Ludueña. Los componentes de terceros conservan sus
+propias licencias, detalladas en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-La licencia no cubre los modelos entrenados de Demucs: sus autores aclaran que esa
-licencia no está definida. Por eso no se incluyen y se bajan una sola vez desde el
-servidor oficial. ffmpeg tampoco se distribuye.
+**Los modelos de Demucs no están incluidos ni cubiertos por esa licencia.** Sus autores no
+definieron una para ellos, así que la app los baja de su servidor y pide usarlos para
+estudiar y practicar, no con fines comerciales.
