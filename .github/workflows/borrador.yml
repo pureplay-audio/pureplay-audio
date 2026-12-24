@@ -1,0 +1,29 @@
+# Prepara la release como borrador con el instalador que ya pasó las pruebas. No publica nada.
+name: Borrador de la release
+
+on:
+  push:
+    branches: ["borrador-*"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  borrador:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PurePlay-Audio-Windows
+          run-id: "51586875084"
+          github-token: ${{ github.token }}
+      - run: |
+          sum=$(sha256sum PurePlay-Audio-Setup.exe | cut -d' ' -f1)
+          sed -i "s/COMPLETAR/$sum/" packaging/notas.md
+          grep -q "$sum" packaging/notas.md
+          gh release create v2.0.0 PurePlay-Audio-Setup.exe --draft --target main \
+            --title "PurePlay Audio 2.0" --notes-file packaging/notas.md
