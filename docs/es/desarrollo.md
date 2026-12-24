@@ -36,7 +36,7 @@ Usa el mismo motor y la misma biblioteca que la ventana.
 | Comando | Qué hace |
 | --- | --- |
 | `pureplay perfiles` | lista los modelos y los perfiles de cada uno |
-| `pureplay bajar-modelos` | baja los dos modelos, **sin pedir confirmación** |
+| `pureplay bajar-modelos` | muestra las condiciones de uso y baja los dos modelos, **sin pedir confirmación** |
 | `pureplay separar tema.mp3` | separa la canción y la guarda en la biblioteca |
 | `pureplay exportar tema.mp3 --perfil bass` | exporta un perfil a WAV |
 
@@ -112,8 +112,9 @@ archivos reemplazables. El detalle está en
 
 ### Qué se comprueba en GitHub Actions
 
-`.github/workflows/windows.yml` corre en cada push a una rama `etapa-*`. Primero corre las
-pruebas y arma el instalador. Después, en otra máquina:
+`.github/workflows/windows.yml` corre en cada pull request y en cada push a
+`main` o a una rama `etapa-*`. Primero corre las pruebas y arma el instalador. Después, en otra
+máquina:
 
 1. instala sin permisos de administrador;
 2. separa una canción sintética, bajando los modelos;

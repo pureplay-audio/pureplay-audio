@@ -38,7 +38,7 @@ Spanish.
 | Command | What it does |
 | --- | --- |
 | `pureplay perfiles` | lists the models and the profiles of each one |
-| `pureplay bajar-modelos` | downloads both models, **without asking for confirmation** |
+| `pureplay bajar-modelos` | shows the terms of use and downloads both models, **without asking for confirmation** |
 | `pureplay separar song.mp3` | splits the song and saves it to the library |
 | `pureplay exportar song.mp3 --perfil bass` | exports a profile to WAV |
 
@@ -113,8 +113,8 @@ files. See [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) (in Spanish).
 
 ### What GitHub Actions checks
 
-`.github/workflows/windows.yml` runs on every push to an `etapa-*` branch. It first runs the
-tests and builds the installer. Then, on another machine, it:
+`.github/workflows/windows.yml` runs on every pull request and on every push to `main` or an
+`etapa-*` branch. It first runs the tests and builds the installer. Then, on another machine, it:
 
 1. installs without administrator rights;
 2. splits a synthetic song, downloading the models;
