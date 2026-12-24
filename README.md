@@ -2,9 +2,10 @@
 
 **Español** · [English](README.en.md)
 
-PurePlay Audio separa una canción en voz, batería, bajo y otras pistas para que un músico
-pueda escuchar y practicar cada parte. Es gratis, de código abierto y procesa todo en tu
-computadora: la canción no se sube a ningún lado.
+**Separá una canción en instrumentos para escuchar y practicar.**
+
+Es gratis, de código abierto y procesa todo en tu computadora: la canción no se sube a ningún
+lado.
 
 ![Ventana de PurePlay Audio con una canción separada en 4 pistas, el bajo silenciado y un fragmento en repetición](docs/img/ventana-es.png)
 
