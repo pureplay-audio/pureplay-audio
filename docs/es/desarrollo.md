@@ -135,7 +135,8 @@ Deja capturas y un `resultado.txt`. Baja los modelos sin preguntar.
 2. Completá [CHANGELOG.md](../../CHANGELOG.md), en los dos idiomas.
 3. Comprobá que GitHub Actions haya terminado bien.
 4. Instalá el resultado en una computadora real y escuchá una canción de principio a fin.
-5. Creá la versión en GitHub con el instalador adjunto y su SHA-256
+5. Creá la versión en GitHub con el instalador adjunto, sin cambiarle el nombre porque la web lo
+   enlaza, y su SHA-256
    (`certutil -hashfile PurePlay-Audio-Setup.exe SHA256`). La etiqueta tiene que ser `v` y el
    número, como `v2.0.0`, y no puede ser un borrador ni una versión preliminar: si no, la app no
    avisa.

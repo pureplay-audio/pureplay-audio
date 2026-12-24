@@ -135,7 +135,8 @@ It leaves screenshots and a `resultado.txt`. It downloads the models without ask
 2. Fill in [CHANGELOG.md](../../CHANGELOG.md), in both languages.
 3. Check that GitHub Actions finished successfully.
 4. Install the result on a real computer and listen to a song from start to finish.
-5. Create the release on GitHub with the installer attached and its SHA-256
+5. Create the release on GitHub with the installer attached, keeping its name because the website
+   links to it, and its SHA-256
    (`certutil -hashfile PurePlay-Audio-Setup.exe SHA256`). The tag must be `v` and the number,
    as in `v2.0.0`, and it cannot be a draft or a pre-release: otherwise the app will not announce
    it.
