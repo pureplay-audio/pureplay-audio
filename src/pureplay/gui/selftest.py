@@ -7,7 +7,7 @@ import time
 import traceback
 from pathlib import Path
 
-from .. import audio, models, profiles, system
+from .. import audio, models, profiles, system, updates
 from ..errors import PurePlayError
 
 
@@ -31,7 +31,12 @@ def run(app, window, song: Path, out: Path) -> int:
     try:
         window.show()
         window.confirm_download = lambda info: True
+        # Contra una versión vieja, para ver el aviso cuando hay conexión.
+        found = updates.newer_version("0.1")
+        lines.append(f"aviso de versión nueva: {found or 'sin conexión, sin error'}")
+        window.show_version(found)
         shot("1-inicio")
+        window.show_version(None)
         for number, model_id in enumerate(models.MODELS, 2):
             window.select_model(model_id)
             start = time.monotonic()

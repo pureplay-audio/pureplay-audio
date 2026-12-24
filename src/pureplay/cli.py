@@ -29,7 +29,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("perfiles", help="lista modelos y perfiles")
 
-    get = sub.add_parser("bajar-modelos", help="baja los modelos (única vez que usa internet)")
+    get = sub.add_parser("bajar-modelos", help="baja los modelos")
     get.add_argument("modelos", nargs="*", default=list(models.MODELS), metavar="MODELO")
 
     song = argparse.ArgumentParser(add_help=False)

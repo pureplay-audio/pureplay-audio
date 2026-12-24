@@ -1,4 +1,4 @@
-"""Descarga única de los modelos. Es el único módulo que usa internet."""
+"""Descarga única de los modelos. Junto con updates.py, lo único que usa internet."""
 
 import hashlib
 import os

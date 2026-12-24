@@ -1,16 +1,18 @@
 """Ventana principal: abrir una canción, elegir un perfil, mezclar, practicar y exportar."""
 
 import math
+import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QButtonGroup, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
+    QButtonGroup, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
     QProgressBar, QPushButton, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, audio, downloads, i18n, mixer, models, paths, profiles, stretch, system
+from .. import __version__, audio, downloads, i18n, mixer, models, paths, profiles, stretch, system, updates
 from ..cli import safe_name
 from ..errors import PurePlayError
 from ..i18n import Text, tr
@@ -52,6 +54,8 @@ def button(text: str, action, name: str = "", checkable: bool = False) -> QPushB
 
 
 class Window(QMainWindow):
+    version_found = Signal(object)
+
     def __init__(self):
         super().__init__()
         self.setWindowTitle(APP)
@@ -67,6 +71,8 @@ class Window(QMainWindow):
         self.task: Task | None = None
         self.profile: str | None = EVERYTHING
         self.view = profiles.ONLY
+        self.new_version: str | None = None
+        self.version_found.connect(self.show_version)
         self._build()
         self.timer = QTimer(self, interval=33)
         self.timer.timeout.connect(self._tick)
@@ -85,9 +91,11 @@ class Window(QMainWindow):
         layout.setContentsMargins(24, 18, 24, 18)
         layout.setSpacing(12)
         layout.addLayout(self._build_header())
+        layout.addWidget(self._build_version())
         layout.addWidget(self.message)
         layout.addWidget(self.pages, 1)
         self.setCentralWidget(root)
+        self.show_version(self.new_version)
         root.setFocusPolicy(Qt.StrongFocus)
         root.setFocus()
 
@@ -113,6 +121,19 @@ class Window(QMainWindow):
         row.addWidget(self.language_button)
         row.addWidget(button(tr("Acerca de", "About"), self._about))
         return row
+
+    def _build_version(self):
+        """Línea discreta que aparece solo si hay una versión nueva."""
+        self.version_bar = QFrame(objectName="panel")
+        row = QHBoxLayout(self.version_bar)
+        row.setContentsMargins(16, 6, 8, 6)
+        row.setSpacing(8)
+        self.version_text = label()
+        row.addWidget(self.version_text, 1)
+        row.addWidget(button(tr("Ver", "View"),
+                             lambda: QDesktopServices.openUrl(QUrl(updates.PAGE))))
+        row.addWidget(button(tr("Ahora no", "Not now"), lambda: self.show_version(None)))
+        return self.version_bar
 
     def _build_welcome(self):
         self.drop = QFrame(objectName="drop")
@@ -258,7 +279,13 @@ class Window(QMainWindow):
         return bar
 
     def _about(self):
-        QMessageBox.about(self, tr(f"Acerca de {APP}", f"About {APP}"), tr(
+        box = QMessageBox(self)
+        box.setWindowTitle(tr(f"Acerca de {APP}", f"About {APP}"))
+        check = QCheckBox(tr("Avisarme cuando haya una versión nueva",
+                             "Tell me when there is a new version"))
+        check.setChecked(settings.load_check_updates())
+        box.setCheckBox(check)
+        box.setText(tr(
             f"<b>{APP} {__version__}</b><p>Hecho por Nico Ludueña. Código abierto, con licencia "
             "MIT.</p><p>La separación la hace Demucs, de Alexandre Défossez y Meta. La ventana "
             "usa Qt y PySide6, con licencia LGPL-3.0.</p><p>Las licencias de todos los "
@@ -269,6 +296,29 @@ class Window(QMainWindow):
             "and PySide6, under the LGPL-3.0 license.</p><p>The licenses of all components are in "
             "the <i>licenses</i> folder and in <i>THIRD_PARTY_NOTICES.md</i>. They do not cover "
             "the models, which are downloaded from their authors' server.</p>") + self.measure())
+        box.exec()
+        if check.isChecked() != settings.load_check_updates():
+            settings.save_check_updates(check.isChecked())
+            self.show_version(None)
+            self.check_version()
+
+    def check_version(self):
+        """Pregunta en segundo plano si hay una versión nueva, salvo que el usuario no quiera."""
+        def work():
+            found = updates.newer_version()
+            try:
+                self.version_found.emit(found)
+            except RuntimeError:
+                pass  # la ventana se cerró antes de que llegara la respuesta
+
+        if settings.load_check_updates():
+            threading.Thread(target=work, daemon=True).start()
+
+    def show_version(self, version: str | None):
+        self.new_version = version
+        self.version_text.setText(tr(f"Hay una versión nueva de {APP}: {version}.",
+                                     f"There is a new version of {APP}: {version}."))
+        self.version_bar.setVisible(bool(version))
 
     def measure(self) -> str:
         """Cuánto costó separar la canción abierta: sirve para saber en qué equipos anda bien."""
@@ -367,9 +417,11 @@ class Window(QMainWindow):
             f"Splitting into {info.title} requires downloading a {size} AI model."))
         box.setInformativeText(tr(
             "Es Demucs y se baja una sola vez desde el servidor de sus autores. Tus canciones se "
-            "procesan en tu computadora: internet se usa solo para bajar los modelos.",
+            "procesan en tu computadora: internet se usa solo para bajar los modelos y avisarte "
+            "si hay una versión nueva.",
             "It is Demucs, downloaded once from its authors' server. Your songs are processed on "
-            "your computer: the internet is used only to download the models.") + f"\n\n{models.TERMS}")
+            "your computer: the internet is used only to download the models and to tell you about "
+            "new versions.") + f"\n\n{models.TERMS}")
         accept = box.addButton(tr("Bajar", "Download"), QMessageBox.AcceptRole)
         box.addButton(tr("Ahora no", "Not now"), QMessageBox.RejectRole)
         box.exec()

@@ -27,6 +27,7 @@ def main() -> int:
 
         return run(app, window, Path(args[1]), Path(args[2]))
     window.show()
+    window.check_version()
     if args:
         window.open(Path(args[0]))
     return app.exec()

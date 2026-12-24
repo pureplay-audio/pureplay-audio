@@ -9,9 +9,9 @@ import soundfile as sf
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 
-from pureplay import audio, downloads, mixer, models, profiles, separator
+from pureplay import audio, downloads, mixer, models, profiles, separator, updates
 from pureplay.errors import Cancelled
 from pureplay.gui import settings, style
 from pureplay.gui.window import Window
@@ -243,3 +243,26 @@ def test_waiting_message_says_how_much_is_left(app, window, monkeypatch):
     assert window.progress_note.text() == "Afinando el oído... faltan unos 3 minutos."
     release.append(True)
     wait(app, lambda: not window.task)
+
+
+def test_new_version_line_can_be_dismissed_and_survives_the_language(app, window, monkeypatch):
+    monkeypatch.setattr(updates, "newer_version", lambda: "9.1")
+    window.check_version()
+    wait(app, lambda: window.new_version)
+    window.language_button.click()
+    app.processEvents()
+    assert window.version_bar.isVisible() and "9.1" in window.version_text.text()
+    window.version_bar.findChildren(QPushButton)[1].click()
+    assert not window.version_bar.isVisible()
+
+
+def test_unchecking_the_box_stops_asking(window, monkeypatch):
+    asked = []
+    monkeypatch.setattr(updates, "newer_version", lambda: asked.append(1))
+    monkeypatch.setattr(QMessageBox, "exec", lambda box: box.checkBox().click())
+    assert settings.load_check_updates()
+    window._about()
+    window.check_version()
+    window.language_button.click()  # guardar otra preferencia no pisa esta
+    time.sleep(0.1)
+    assert not settings.load_check_updates() and not asked
