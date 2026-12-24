@@ -97,8 +97,16 @@ selling a mix.
 
 ## Your files and your privacy
 
-The song is processed on your computer. The app uses the internet only to download the models,
-and sends no statistics or usage data.
+The song is processed on your computer and never uploaded. The app uses the internet for only two
+things:
+
+- **Downloading the models**, once each and with your permission.
+- **Checking for a new version.** When it opens, it asks GitHub for the latest version number. It
+  does not download or install anything. To turn this off, clear **Tell me when there is a new
+  version** in **About**.
+
+It never sends data about you or your songs. As with any connection, the server being contacted
+sees your IP address.
 
 Everything is kept in `%LOCALAPPDATA%\PurePlay`. To open that folder, paste the text into the
 File Explorer address bar.
@@ -107,7 +115,7 @@ File Explorer address bar.
 | --- | --- |
 | `biblioteca` | the split songs, about 200 MB each |
 | `models` | the downloaded models |
-| `preferencias.json` | the chosen language |
+| `preferencias.json` | the language and whether you want the new version notice |
 | `pureplay.log` | unexpected errors, to help diagnose problems |
 
 The app does not have a button to delete songs yet. To free up space, close it and delete
@@ -133,8 +141,9 @@ used. Those details help a lot.
 
 ## Update and uninstall
 
-**Update:** close the app and open the new installer. It installs over the old version and
-keeps your songs.
+**Update:** when there is a new version, the app shows a notice; **View** opens the download page
+and **Not now** hides it until next time. Download the installer, close the app and open it. It
+installs over the old version and keeps your songs. Updating is optional.
 
 **Uninstall:** do it from the list of apps in Windows settings. At the end it asks whether you
 also want to delete the split songs and the models.

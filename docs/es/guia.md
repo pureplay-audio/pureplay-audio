@@ -97,8 +97,16 @@ vender una mezcla.
 
 ## Tus archivos y tu privacidad
 
-La canción se procesa en tu computadora. La app usa internet solo para bajar los modelos y no
-envía estadísticas ni datos de uso.
+La canción se procesa en tu computadora y no se sube a ningún lado. La app usa internet solo para
+dos cosas:
+
+- **Bajar los modelos**, una vez cada uno y con tu permiso.
+- **Saber si hay una versión nueva.** Al abrirse, consulta a GitHub el número de la última versión.
+  No descarga ni instala nada. Para apagarlo, desmarcá **Avisarme cuando haya una versión nueva**
+  en **Acerca de**.
+
+En ningún caso envía datos tuyos ni de tus canciones. Como en cualquier conexión, el servidor
+consultado ve tu dirección IP.
 
 Todo queda en `%LOCALAPPDATA%\PurePlay`. Para abrir esa carpeta, pegá el texto en la barra de
 direcciones del Explorador de archivos.
@@ -107,7 +115,7 @@ direcciones del Explorador de archivos.
 | --- | --- |
 | `biblioteca` | las canciones separadas, unos 200 MB cada una |
 | `models` | los modelos descargados |
-| `preferencias.json` | el idioma elegido |
+| `preferencias.json` | el idioma y si querés el aviso de versión nueva |
 | `pureplay.log` | errores inesperados, para diagnosticar problemas |
 
 La app todavía no tiene un botón para borrar canciones. Para liberar espacio, cerrala y borrá
@@ -133,8 +141,9 @@ memoria usó. Esos datos ayudan mucho.
 
 ## Actualizar y desinstalar
 
-**Actualizar:** cerrá la app y abrí el instalador nuevo. Se instala encima y conserva tus
-canciones.
+**Actualizar:** cuando hay una versión nueva, la app muestra un aviso; **Ver** abre la página de
+descarga y **Ahora no** lo oculta hasta la próxima vez. Bajá el instalador, cerrá la app y abrilo.
+Se instala encima y conserva tus canciones. Actualizar es opcional.
 
 **Desinstalar:** hacelo desde la configuración de Windows, en la lista de aplicaciones. Al
 final te pregunta si también querés borrar las canciones separadas y los modelos.

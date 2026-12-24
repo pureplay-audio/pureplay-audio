@@ -28,7 +28,8 @@ Everything is in `src/pureplay/`. Comments and docstrings are in Spanish.
 | --- | --- |
 | `audio.py` | read any input as 44.1 kHz stereo and save at 24 bits |
 | `models.py` | model catalogue, verification and loading from disk; never uses the network |
-| `downloads.py` | download the models; the only module that uses the internet |
+| `downloads.py` | download the models |
+| `updates.py` | ask GitHub for the latest version number; downloads nothing |
 | `separator.py` | run Demucs, with progress and cancellation |
 | `library.py` | save and retrieve split songs |
 | `mixer.py` | work out each track's gain: volume, mute and solo |
@@ -94,6 +95,13 @@ exporting lowers the volume of the whole mix.
 
 Expected errors inherit from `PurePlayError` and carry a message ready to show. Unexpected ones
 are logged to `pureplay.log`. In both cases, a song that was open stays open.
+
+### Two uses of the network, and no more
+
+Only `downloads.py` and `updates.py` connect to the internet. The window checks the version when
+it opens, in the background, and this can be turned off. It sends no data about the person or
+their songs. If it fails, it shows nothing: it never gets in the way of using the app. The command
+line does not check.
 
 ## Known limits
 

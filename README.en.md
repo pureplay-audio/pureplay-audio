@@ -32,7 +32,8 @@ Each song is split only once and then saved. Switching profiles is immediate.
 
 - **Disk space:** about 600 MB for the app, up to 140 MB for the models and about 200 MB per split
   song.
-- **Internet:** only to download each model, the first time you use it.
+- **Internet:** to download each model, only once, and to tell you when there is a new version. You
+  can turn that notice off.
 - **Permissions:** installs without administrator rights.
 
 ## What to expect from the separation

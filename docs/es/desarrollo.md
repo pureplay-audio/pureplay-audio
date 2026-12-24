@@ -100,7 +100,7 @@ Hace falta Windows y [Inno Setup 6](https://jrsoftware.org/isinfo.php), con `ISC
 ```
 pip install -e .[dev,package]
 pyinstaller --noconfirm packaging/pureplay.spec
-ISCC /DVersion=2.0.0.dev3 packaging\instalador.iss
+ISCC /DVersion=2.0.0.dev4 packaging\instalador.iss
 ```
 
 PyInstaller arma la carpeta `dist\PurePlay Audio` e Inno Setup la convierte en
@@ -136,7 +136,9 @@ Deja capturas y un `resultado.txt`. Baja los modelos sin preguntar.
 3. Comprobá que GitHub Actions haya terminado bien.
 4. Instalá el resultado en una computadora real y escuchá una canción de principio a fin.
 5. Creá la versión en GitHub con el instalador adjunto y su SHA-256
-   (`certutil -hashfile "Instalar PurePlay Audio.exe" SHA256`).
+   (`certutil -hashfile "Instalar PurePlay Audio.exe" SHA256`). La etiqueta tiene que ser `v` y el
+   número, como `v2.0.0`, y no puede ser un borrador ni una versión preliminar: si no, la app no
+   avisa.
 
 Para la 2.0 se fijaron además estas condiciones: una canción de 4 minutos se separa en menos de
 10 en un equipo de 8 GB, la app funciona sin internet después de bajar los modelos, tres músicos
