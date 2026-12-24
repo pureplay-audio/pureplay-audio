@@ -2,9 +2,10 @@
 
 [Español](README.md) · **English**
 
-PurePlay Audio splits a song into vocals, drums, bass and other tracks so that musicians can
-listen to and practise each part. It is free, open source and does all the processing on your
-computer: the song is never uploaded.
+**Split a song into instruments to listen and practise.**
+
+It is free, open source and does all the processing on your computer: the song is never
+uploaded.
 
 ![PurePlay Audio window with a song split into 4 tracks, the bass muted and a passage on loop](docs/img/ventana-en.png)
 
