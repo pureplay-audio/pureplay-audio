@@ -6,12 +6,13 @@ import numpy as np
 import pytest
 import soundfile as sf
 from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QFontDatabase
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from pureplay import audio, downloads, mixer, models, profiles, separator
 from pureplay.errors import Cancelled
-from pureplay.gui import settings
+from pureplay.gui import settings, style
 from pureplay.gui.window import Window
 
 
@@ -212,3 +213,15 @@ def test_download_only_keeps_the_original_model(tmp_path, monkeypatch):
         hashlib.sha256(b"modelo").hexdigest(), 6))
     downloads.download("htdemucs")
     assert models.is_installed("htdemucs")
+
+
+def test_about_shows_what_the_split_took(loaded):
+    text = loaded.measure()
+    assert "se separó en" in text and "GB" in text
+    assert loaded.song.seconds > 0 and loaded.song.memory > 1e7
+
+
+def test_uses_the_website_font(app):
+    style.apply(app)
+    assert "Inter" in QFontDatabase.families()
+    assert not app.windowIcon().isNull()

@@ -14,6 +14,7 @@ carpeta `licenses/` del paquete.
 | NumPy | cálculo | BSD-3-Clause y otras | https://github.com/numpy/numpy |
 | sounddevice y PortAudio | reproducir | MIT | https://github.com/spatialaudio/python-sounddevice |
 | soundfile | leer y escribir audio | BSD-3-Clause | https://github.com/bastibe/python-soundfile |
+| Inter | tipografía | OFL-1.1 | https://github.com/rsms/inter |
 | Python | ejecutar el programa | PSF-2.0 | https://github.com/python/cpython |
 
 `licenses/` trae también los textos de las demás dependencias. Los componentes LGPL

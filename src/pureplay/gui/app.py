@@ -7,8 +7,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QApplication
 
 from .. import i18n, paths
-from . import settings
-from .style import QSS
+from . import settings, style
 from .window import APP, Window
 
 
@@ -20,8 +19,7 @@ def main() -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName(APP)
     i18n.set_language(settings.load_language())
-    app.setStyle("Fusion")
-    app.setStyleSheet(QSS)
+    style.apply(app)
     window = Window()
     args = sys.argv[1:]
     if args[:1] == ["--autoprueba"]:

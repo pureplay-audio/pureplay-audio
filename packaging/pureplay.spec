@@ -5,6 +5,7 @@ from importlib.metadata import distributions
 from pathlib import Path
 
 HERE = Path(SPECPATH)
+GUI = HERE.parent / "src" / "pureplay" / "gui"
 
 # Archivos de desarrollo de torch: pesan y tienen rutas demasiado largas para Windows.
 SKIP = ("torch/include/", "torch/share/", "torch/test/", "caffe2/")
@@ -12,6 +13,7 @@ SKIP = ("torch/include/", "torch/share/", "torch/test/", "caffe2/")
 a = Analysis(
     [str(HERE / "ventana.py")],
     pathex=[str(HERE.parent / "src")],
+    datas=[(str(GUI / "fonts"), "pureplay/gui/fonts"), (str(GUI / "icon.ico"), "pureplay/gui")],
     # El archivo del modelo los pide por nombre al cargarse.
     hiddenimports=["demucs.htdemucs", "demucs.states", "demucs.apply",
                    "numpy.core.multiarray"],
@@ -27,7 +29,8 @@ def wanted(entry):
 a.datas = [e for e in a.datas if wanted(e)]
 a.binaries = [e for e in a.binaries if wanted(e)]
 
-exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="PurePlay Audio", console=False, upx=False)
+exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="PurePlay Audio", console=False, upx=False,
+          icon=str(GUI / "icon.ico"))
 COLLECT(exe, a.binaries, a.datas, name="PurePlay Audio", upx=False)
 
 # Licencias a la vista, junto al programa: un archivo por componente.

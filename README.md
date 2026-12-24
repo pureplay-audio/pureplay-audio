@@ -4,8 +4,8 @@ Herramienta para escuchar en detalle cada instrumento de una canción, hecha par
 músicos. Separa la canción en pistas y después permite silenciarlas, dejarlas
 solas o cambiarles el volumen. La canción nunca sale de la computadora.
 
-> **Estado: 2.0 en desarrollo.** Están el motor, la ventana y la parte didáctica
-> (etapas 1 a 3). Falta el paquete final de Windows. El código de la v1.0 está en `legacy/`
+> **Estado: 2.0 en desarrollo.** Están el motor, la ventana, la parte didáctica
+> y el instalador de Windows (etapas 1 a 4). Falta la publicación. El código de la v1.0 está en `legacy/`
 > y `docs/` todavía describe esa versión.
 
 ## Cómo funciona
@@ -67,7 +67,8 @@ pytest
 Las pruebas bloquean la red. Las marcadas `model` usan los modelos reales y se
 saltean si no están descargados.
 
-El paquete de Windows se arma y se prueba en GitHub Actions (`.github/workflows/windows.yml`).
+El instalador de Windows (`packaging/instalador.iss`) se arma y se prueba en GitHub Actions
+(`.github/workflows/windows.yml`). Instala solo para el usuario, sin permisos de administrador.
 
 ## Licencia
 

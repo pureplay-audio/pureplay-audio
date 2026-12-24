@@ -21,11 +21,19 @@ jobs:
       - run: pip install -e .[dev,package]
       - run: pytest -q
       - run: pyinstaller --noconfirm packaging/pureplay.spec
+      - name: Instalador
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          $version = python -c "import pureplay; print(pureplay.__version__)"
+          & $iscc /Qp "/DVersion=$version" packaging/instalador.iss
+          exit $LASTEXITCODE
       - run: python packaging/cancion_de_prueba.py "dist/Canción de prueba.wav"
       - uses: actions/upload-artifact@v4
         with:
           name: PurePlay-Audio-Windows
-          path: dist/PurePlay Audio
+          path: dist/Instalar PurePlay Audio.exe
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
@@ -40,22 +48,35 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: PurePlay-Audio-Windows, path: "Mi música/PurePlay Audio" }
+        with: { name: PurePlay-Audio-Windows, path: . }
       - uses: actions/download-artifact@v4
         with: { name: cancion, path: . }
+      - name: Instalar
+        shell: pwsh
+        run: |
+          $p = Start-Process "./Instalar PurePlay Audio.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER /TASKS=escritorio /LOG=instalar.log' -Wait -PassThru
+          if ($p.ExitCode) { Get-Content instalar.log -Tail 40; exit $p.ExitCode }
+          $app = "$env:LOCALAPPDATA\Programs\PurePlay Audio"
+          "APP=$app" >> $env:GITHUB_ENV
+          foreach ($file in "$app\PurePlay Audio.exe", "$app\LICENSE", "$app\licenses\LGPL-3.0.txt",
+                            "$([Environment]::GetFolderPath('Desktop'))\PurePlay Audio.lnk",
+                            "$([Environment]::GetFolderPath('Programs'))\PurePlay Audio.lnk") {
+            if (-not (Test-Path $file)) { throw "Falta $file" }
+          }
+          "Instalado: {0:N0} MB" -f ((Get-ChildItem $app -Recurse | Measure-Object Length -Sum).Sum / 1MB)
       - name: Primer uso (baja los modelos)
         shell: pwsh
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
           $song = (Get-Item *.wav).FullName
-          $p = Start-Process "Mi música/PurePlay Audio/PurePlay Audio.exe" -ArgumentList "--autoprueba `"$song`" `"$PWD\con-red`"" -Wait -PassThru
+          $p = Start-Process "$env:APP\PurePlay Audio.exe" -ArgumentList "--autoprueba `"$song`" `"$PWD\con-red`"" -Wait -PassThru
           Get-Content con-red/resultado.txt
           exit $p.ExitCode
       - name: Segundo uso, con la red bloqueada
         shell: pwsh
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
-          $exe = (Resolve-Path "Mi música/PurePlay Audio/PurePlay Audio.exe").Path
+          $exe = "$env:APP\PurePlay Audio.exe"
           Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
           New-NetFirewallRule -DisplayName "PurePlay Audio sin red" -Direction Outbound -Program $exe -Action Block | Out-Null
           Remove-Item -Recurse "$env:LOCALAPPDATA\PurePlay\biblioteca"
@@ -63,6 +84,16 @@ jobs:
           $p = Start-Process $exe -ArgumentList "--autoprueba `"$song`" `"$PWD\sin-red`"" -Wait -PassThru
           Get-Content sin-red/resultado.txt
           exit $p.ExitCode
+      - name: Instalar encima y desinstalar, sin perder las canciones
+        shell: pwsh
+        run: |
+          $p = Start-Process "./Instalar PurePlay Audio.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER' -Wait -PassThru
+          if ($p.ExitCode) { throw "No se pudo instalar encima" }
+          Start-Process "$env:APP\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          for ($i = 0; (Test-Path $env:APP) -and $i -lt 60; $i++) { Start-Sleep 1 }
+          if (Test-Path $env:APP) { Get-ChildItem $env:APP -Recurse | Select-Object -First 20; throw "Quedaron archivos" }
+          if (-not (Get-ChildItem "$env:LOCALAPPDATA\PurePlay\biblioteca")) { throw "Se perdieron las canciones" }
+          "Desinstalado; las canciones siguen"
       - if: always()
         shell: pwsh
         run: Get-Content "$env:LOCALAPPDATA\PurePlay\pureplay.log" -ErrorAction SilentlyContinue

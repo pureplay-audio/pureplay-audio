@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QProgressBar, QPushButton, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, audio, downloads, i18n, mixer, models, paths, profiles, stretch
+from .. import __version__, audio, downloads, i18n, mixer, models, paths, profiles, stretch, system
 from ..cli import safe_name
 from ..errors import PurePlayError
 from ..i18n import Text, tr
@@ -130,8 +130,14 @@ class Window(QMainWindow):
             line.setAlignment(Qt.AlignCenter)
             line.setMinimumWidth(640)
             layout.addWidget(line, alignment=Qt.AlignHCenter)
+        layout.addSpacing(8)
         layout.addWidget(button(tr("Elegir un archivo", "Choose a file"), self._choose_file,
                                 "primary"), alignment=Qt.AlignHCenter)
+        layout.addSpacing(16)
+        choices = label("\n".join(f"{m.title}: {m.note}" for m in models.MODELS.values()), "muted")
+        choices.setAlignment(Qt.AlignCenter)
+        choices.setMinimumWidth(640)
+        layout.addWidget(choices, alignment=Qt.AlignHCenter)
         layout.addStretch(1)
         return self.drop
 
@@ -180,7 +186,7 @@ class Window(QMainWindow):
         box.addLayout(self.profile_row)
         line = QHBoxLayout()
         line.setSpacing(6)
-        self.guide = label("", "guide")
+        self.guide = label()
         self.guide.setAlignment(Qt.AlignTop | Qt.AlignLeft)
         self.guide.setMinimumHeight(52)  # tres renglones: el panel no salta al cambiar de perfil
         line.addWidget(self.guide, 1)
@@ -262,7 +268,20 @@ class Window(QMainWindow):
             "<p>Separation is done by Demucs, by Alexandre Défossez and Meta. The window uses Qt "
             "and PySide6, under the LGPL-3.0 license.</p><p>The licenses of all components are in "
             "the <i>licenses</i> folder and in <i>THIRD_PARTY_NOTICES.md</i>. They do not cover "
-            "the models, which are downloaded from their authors' server.</p>"))
+            "the models, which are downloaded from their authors' server.</p>") + self.measure())
+
+    def measure(self) -> str:
+        """Cuánto costó separar la canción abierta: sirve para saber en qué equipos anda bien."""
+        if not self.song or not self.song.seconds:
+            return ""
+        length, took = clock(self.song.frames), clock(self.song.seconds * audio.SAMPLE_RATE)
+        used, total = (f"{b / 2**30:.1f} GB" for b in (self.song.memory, system.total_memory()))
+        return "<p>" + tr(
+            f"<b>Medición de esta canción</b><br>Dura {length} y se separó en {took} (min:s), con "
+            f"{self.song.model_id}.<br>Memoria: {used} como máximo, de {total} que tiene el equipo.",
+            f"<b>This song's measurements</b><br>It lasts {length} and was split in {took} "
+            f"(min:s), with {self.song.model_id}.<br>Memory: {used} at most, out of the "
+            f"computer's {total}.") + "</p>"
 
     def _switch_language(self):
         """Rearma la ventana en el otro idioma, sin perder la canción ni la mezcla."""
@@ -366,8 +385,7 @@ class Window(QMainWindow):
             return song, {name: peaks(wav) for name, wav in stems.items()}, Player(stems)
 
         self._start(tr(f"Separando {path.stem}", f"Splitting {path.stem}"),
-                    tr("Puede tardar varios minutos. La próxima vez se abre enseguida.",
-                       "This can take several minutes. Next time it opens right away."),
+                    tr("Puede tardar varios minutos.", "This can take several minutes."),
                     work, lambda result: self._loaded(path, *result))
 
     def _loaded(self, path, song, heights, player):

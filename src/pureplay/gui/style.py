@@ -1,34 +1,62 @@
-"""Aspecto de la ventana."""
+"""Aspecto de la ventana: la misma tipografía y los mismos colores que pureplayaudio.app."""
 
-QSS = """
-* { font-size: 13px; color: #e8eaed; }
-QMainWindow, QDialog, QMessageBox { background: #16181d; }
-QLabel#brand { font-size: 17px; font-weight: 700; }
-QLabel#title { font-size: 20px; font-weight: 600; }
-QLabel#big { font-size: 22px; font-weight: 600; }
-QLabel#muted { color: #a3a9b5; }
-QLabel#guide { color: #d3d7de; }
-QLabel#error { background: #4a2326; border-radius: 6px; padding: 8px 12px; }
-QLabel#info { background: #1f3a2d; border-radius: 6px; padding: 8px 12px; }
-QFrame#panel { background: #1e2128; border-radius: 10px; }
-QFrame#drop { background: #1e2128; border: 2px dashed #4a505d; border-radius: 14px; }
-QFrame#drop[over="true"] { border-color: #8ab4f8; background: #222a38; }
-QPushButton { background: #2b2f38; border: 1px solid #2b2f38; border-radius: 6px; padding: 6px 12px; }
-QPushButton:hover { background: #363b46; }
-QPushButton:focus { border-color: #8ab4f8; }
-QPushButton:disabled { color: #6b7280; }
-QPushButton:checked { background: #8ab4f8; border-color: #8ab4f8; color: #10131a; font-weight: 600; }
-QPushButton:checked:disabled { background: #46506a; border-color: #46506a; color: #a3a9b5; }
-QPushButton#mute:checked { background: #f28b82; border-color: #f28b82; }
-QPushButton#solo:checked { background: #fbc15e; border-color: #fbc15e; }
-QPushButton#primary { background: #8ab4f8; color: #10131a; font-weight: 600; }
-QPushButton#primary:hover { background: #a6c6fa; }
-QPushButton#primary:disabled { background: #2b2f38; color: #6b7280; }
-QToolTip { background: #2b2f38; color: #e8eaed; border: 1px solid #4a505d; }
-QProgressBar { background: #2b2f38; border: none; border-radius: 5px; height: 10px; }
-QProgressBar::chunk { background: #8ab4f8; border-radius: 5px; }
-QSlider::groove:horizontal { background: #363b46; height: 4px; border-radius: 2px; }
-QSlider::sub-page:horizontal { background: #8ab4f8; border-radius: 2px; }
-QSlider::handle:horizontal { background: #e8eaed; width: 14px; margin: -5px 0; border-radius: 7px; }
-QSlider::handle:horizontal:focus { background: #8ab4f8; }
+from pathlib import Path
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFontDatabase, QIcon
+
+HERE = Path(__file__).parent
+
+TEXT = "#000000"
+MUTED = "#666666"
+LIGHT = "#999999"  # no alcanza el contraste para leer: solo para dibujos y cosas apagadas
+LINE = "#eaeaea"
+OFF = "#d0d0d0"
+PANEL = "#f7f7f7"
+
+QSS = f"""
+* {{ font-family: "Inter", "Segoe UI", sans-serif; font-size: 13px; color: {TEXT}; }}
+QMainWindow, QDialog, QMessageBox {{ background: #ffffff; }}
+QLabel#brand {{ font-size: 22px; font-weight: 800; letter-spacing: -0.8px; }}
+QLabel#title {{ font-size: 24px; font-weight: 800; letter-spacing: -0.8px; }}
+QLabel#big {{ font-size: 36px; font-weight: 800; letter-spacing: -1.2px; }}
+QLabel#muted {{ color: {MUTED}; }}
+QLabel#stem {{ font-weight: 600; }}
+QLabel#error {{ background: {TEXT}; color: #ffffff; font-weight: 600; border-radius: 6px;
+    padding: 10px 14px; }}
+QLabel#info {{ background: {PANEL}; border: 1px solid {LINE}; border-radius: 6px;
+    padding: 10px 14px; }}
+QFrame#panel {{ background: #ffffff; border: 1px solid {LINE}; border-radius: 6px; }}
+QFrame#drop {{ background: #ffffff; border: 2px dashed #cccccc; border-radius: 6px; }}
+QFrame#drop[over="true"] {{ border-color: {TEXT}; background: {PANEL}; }}
+QPushButton {{ background: #ffffff; border: 1px solid #d0d0d0; border-radius: 6px;
+    padding: 6px 12px; font-weight: 600; }}
+QPushButton:hover {{ background: {PANEL}; border-color: {LIGHT}; }}
+QPushButton:focus {{ border-color: {TEXT}; }}
+QPushButton:disabled {{ color: {LIGHT}; border-color: {LINE}; }}
+QPushButton:checked, QPushButton#primary {{ background: {TEXT}; border-color: {TEXT};
+    color: #ffffff; }}
+QPushButton:checked:hover, QPushButton#primary:hover {{ background: #333333; }}
+QPushButton:checked:focus, QPushButton#primary:focus {{ border: 2px solid {LIGHT};
+    padding: 5px 11px; }}
+QPushButton:checked:disabled, QPushButton#primary:disabled {{ background: {LIGHT};
+    border-color: {LIGHT}; color: #ffffff; }}
+QToolTip {{ background: #ffffff; color: {TEXT}; border: 1px solid #d0d0d0; padding: 4px; }}
+QProgressBar {{ background: {LINE}; border: none; border-radius: 3px; height: 6px; }}
+QProgressBar::chunk {{ background: {TEXT}; border-radius: 3px; }}
+QSlider::groove:horizontal {{ background: #d0d0d0; height: 4px; border-radius: 2px; }}
+QSlider::sub-page:horizontal {{ background: {TEXT}; border-radius: 2px; }}
+QSlider::handle:horizontal {{ background: {TEXT}; width: 14px; margin: -5px 0;
+    border-radius: 7px; }}
+QSlider::handle:horizontal:focus {{ background: {MUTED}; }}
 """
+
+
+def apply(app) -> None:
+    for file in sorted((HERE / "fonts").glob("*.ttf")):
+        QFontDatabase.addApplicationFont(str(file))
+    app.setStyle("Fusion")
+    # La web es clara: que un Windows en modo oscuro no mezcle los dos.
+    app.styleHints().setColorScheme(Qt.ColorScheme.Light)
+    app.setStyleSheet(QSS)
+    app.setWindowIcon(QIcon(str(HERE / "icon.ico")))

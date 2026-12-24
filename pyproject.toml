@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pureplay"
-version = "2.0.0.dev2"
+version = "2.0.0.dev3"
 description = "Escuchar en detalle cada instrumento de una canción, sin internet."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -33,6 +33,9 @@ pureplay-ventana = "pureplay.gui.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"pureplay.gui" = ["fonts/*.ttf", "icon.ico"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

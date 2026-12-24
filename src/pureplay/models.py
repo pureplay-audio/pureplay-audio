@@ -31,7 +31,8 @@ MODELS = {
         ModelInfo(
             "htdemucs", Text("4 pistas", "4 tracks"), "955717e8-8726e21a.th",
             ("drums", "bass", "other", "vocals"),
-            Text("Voz, bajo, batería y otros.", "Vocals, bass, drums and other."),
+            Text("Voz, bajo, batería y otros. Es la separación más precisa.",
+                 "Vocals, bass, drums and other. The most accurate split."),
             "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4",
             84141911,
         ),

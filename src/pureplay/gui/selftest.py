@@ -7,7 +7,7 @@ import time
 import traceback
 from pathlib import Path
 
-from .. import audio, models, profiles
+from .. import audio, models, profiles, system
 from ..errors import PurePlayError
 
 
@@ -41,7 +41,8 @@ def run(app, window, song: Path, out: Path) -> int:
             if not window.song or window.song.model_id != model_id:
                 raise RuntimeError(window.message.text())
             lines.append(f"{model_id}: {window.song.duration:.0f} s de audio en "
-                         f"{time.monotonic() - start:.0f} s")
+                         f"{time.monotonic() - start:.0f} s, memoria máxima "
+                         f"{system.peak_memory() / 2**30:.1f} de {system.total_memory() / 2**30:.0f} GB")
             window.player.seek(window.player.frames // 3)
             window.apply_profile("bass", profiles.PLAYALONG)
             frames = window.player.frames

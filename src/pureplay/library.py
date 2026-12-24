@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import tempfile
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from . import audio, models, separator
+from . import audio, models, separator, system
 from .errors import AudioError
 from .i18n import tr
 
@@ -30,6 +31,8 @@ class Song:
     frames: int
     scale: float
     stem_names: tuple[str, ...]
+    seconds: float | None = None  # lo que tardó en separarse, y la memoria que usó
+    memory: int | None = None
 
     @property
     def duration(self) -> float:
@@ -66,9 +69,10 @@ class Library:
         folder = self._folder(path, model_id)
         if song := self._open(folder):
             return song
+        start = time.monotonic()
         wav = audio.load(path)
         stems = separator.separate(models.load(model_id), wav, on_progress, should_cancel)
-        self._write(folder, path.stem, model_id, stems)
+        self._write(folder, path.stem, model_id, stems, time.monotonic() - start)
         return self._open(folder)
 
     def _folder(self, path: Path, model_id: str) -> Path:
@@ -80,7 +84,8 @@ class Library:
         try:
             meta = json.loads((folder / "cancion.json").read_text("utf-8"))
             song = Song(folder, meta["title"], meta["model"], meta["frames"],
-                        meta["scale"], tuple(meta["stems"]))
+                        meta["scale"], tuple(meta["stems"]),
+                        meta.get("seconds"), meta.get("memory"))
             for name in song.stem_names:
                 if sf.info(folder / f"{name}.flac").frames != song.frames:
                     return None
@@ -88,7 +93,8 @@ class Library:
         except (OSError, ValueError, KeyError, sf.LibsndfileError):
             return None
 
-    def _write(self, folder: Path, title: str, model_id: str, stems: dict) -> None:
+    def _write(self, folder: Path, title: str, model_id: str, stems: dict,
+               seconds: float) -> None:
         # Una pista sola puede pasar de 1.0 aunque la canción no; se guarda escalada.
         scale = max(1.0, *(float(np.abs(s).max(initial=0.0)) for s in stems.values()))
         self.root.mkdir(parents=True, exist_ok=True)
@@ -97,7 +103,8 @@ class Library:
             for name, wav in stems.items():
                 sf.write(tmp / f"{name}.flac", (wav / scale).T, audio.SAMPLE_RATE, subtype="PCM_24")
             meta = {"title": title, "model": model_id, "scale": scale, "stems": list(stems),
-                    "frames": next(iter(stems.values())).shape[1]}
+                    "frames": next(iter(stems.values())).shape[1],
+                    "seconds": round(seconds, 1), "memory": system.peak_memory()}
             (tmp / "cancion.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
             if folder.exists():  # resto dañado que _open ya descartó
                 shutil.rmtree(folder)

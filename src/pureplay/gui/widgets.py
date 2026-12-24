@@ -6,14 +6,15 @@ from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
 
 from ..i18n import Text, tr
+from .style import LIGHT, OFF, TEXT
 
-STEMS = {  # nombre visible y color
-    "vocals": (Text("Voz", "Vocals"), "#f28b82"),
-    "drums": (Text("Batería", "Drums"), "#fbc15e"),
-    "bass": (Text("Bajo", "Bass"), "#7cc7a2"),
-    "guitar": (Text("Guitarra", "Guitar"), "#e79a5c"),
-    "piano": (Text("Piano", "Piano"), "#8ab4f8"),
-    "other": (Text("Otros", "Other"), "#b9a3e3"),
+STEMS = {
+    "vocals": Text("Voz", "Vocals"),
+    "drums": Text("Batería", "Drums"),
+    "bass": Text("Bajo", "Bass"),
+    "guitar": Text("Guitarra", "Guitar"),
+    "piano": Text("Piano", "Piano"),
+    "other": Text("Otros", "Other"),
 }
 BARS = 1200
 DRAG = 6  # píxeles a partir de los que un clic pasa a ser una selección
@@ -32,10 +33,9 @@ class Waveform(QWidget):
     seeked = Signal(float)
     selected = Signal(float, float)
 
-    def __init__(self, heights: np.ndarray, color: str):
+    def __init__(self, heights: np.ndarray):
         super().__init__()
         self._heights = heights
-        self._color = QColor(color)
         self._progress = 0.0
         self._level = 1.0
         self._loop = None
@@ -86,24 +86,22 @@ class Waveform(QWidget):
             return
         if self._loop:
             left, right = (x * self.width() for x in self._loop)
-            painter.setBrush(QColor(255, 255, 255, 28))
+            painter.setBrush(QColor(0, 0, 0, 18))
             painter.drawRect(QRectF(left, 0, right - left, self.height()))
-            painter.setBrush(QColor("#8ab4f8"))
+            painter.setBrush(QColor(TEXT))
             for x in (left, right - 2):
                 painter.drawRect(QRectF(x, 0, 2, self.height()))
         groups = np.linspace(0, BARS, count + 1).astype(int)[:-1]
         heights = np.maximum.reduceat(self._heights, groups)
         middle, played = self.height() / 2, self._progress * self.width()
-        ahead = QColor(self._color)
-        ahead.setAlphaF(0.4)
-        off = QColor("#3a3f4a")
+        off, done, ahead = QColor(OFF), QColor(TEXT), QColor(LIGHT)
         for i, height in enumerate(heights):
             x = i * step
             half = max(1.0, float(height) * max(self._level, 0.15) * (middle - 2))
-            color = off if not self._level else self._color if x < played else ahead
+            color = off if not self._level else done if x < played else ahead
             painter.setBrush(color)
             painter.drawRect(QRectF(x, middle - half, 2, half * 2))
-        painter.setBrush(QColor("#ffffff"))
+        painter.setBrush(QColor(TEXT))
         painter.drawRect(QRectF(played, 0, 1.5, self.height()))
 
 
@@ -115,11 +113,11 @@ class StemRow(QWidget):
     def __init__(self, stem: str, heights: np.ndarray):
         super().__init__()
         self.stem = stem
-        title, color = STEMS[stem]
+        title = STEMS[stem]
         self.name = QLabel(str(title))
         self.name.setFixedWidth(72)
-        self.name.setStyleSheet(f"color: {color}; font-weight: 600;")
-        self.wave = Waveform(heights, color)
+        self.name.setObjectName("stem")
+        self.wave = Waveform(heights)
         self.mute = QPushButton(tr("Silenciar", "Mute"))
         self.solo = QPushButton(tr("Solo", "Solo"))
         self.volume = QSlider(Qt.Horizontal)
@@ -142,8 +140,6 @@ class StemRow(QWidget):
             button.setAccessibleName(f"{action}: {title}")
             button.toggled.connect(self.changed)
             layout.addWidget(button)
-        self.mute.setObjectName("mute")
-        self.solo.setObjectName("solo")
         self.volume.setAccessibleName(f"{tr('Volumen', 'Volume')}: {title}")
         self.volume.valueChanged.connect(lambda v: self.percent.setText(f"{v} %"))
         self.volume.valueChanged.connect(self.changed)
