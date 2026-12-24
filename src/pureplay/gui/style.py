@@ -1,4 +1,4 @@
-"""Aspecto de la ventana: la misma tipografía y los mismos colores que pureplayaudio.app."""
+"""Aspecto de la ventana: la misma tipografía y los mismos colores que la web."""
 
 from pathlib import Path
 
