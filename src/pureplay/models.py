@@ -39,8 +39,8 @@ MODELS = {
         ModelInfo(
             "htdemucs_6s", Text("6 pistas", "6 tracks"), "5c90dfd2-34c22ccb.th",
             ("drums", "bass", "other", "vocals", "guitar", "piano"),
-            Text("Suma guitarra y piano. Es experimental: el piano suele salir con ruidos.",
-                 "Adds guitar and piano. Experimental: the piano often comes out noisy."),
+            Text("Suma guitarra y piano. Es experimental.",
+                 "Adds guitar and piano. Experimental."),
             "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd",
             54996327,
         ),

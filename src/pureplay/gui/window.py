@@ -121,9 +121,9 @@ class Window(QMainWindow):
         layout.addStretch(1)
         for text, name in (
             (tr("Arrastrá una canción acá", "Drop a song here"), "big"),
-            (tr(f"{APP} la separa en instrumentos para que escuches y practiques cada parte.\n"
+            (tr(f"{APP} separa los instrumentos para que escuches y practiques cada parte.\n"
                 "Todo pasa en tu computadora: la canción no se sube a ningún lado.",
-                f"{APP} splits it into instruments so you can listen to and practise each part.\n"
+                f"{APP} separates the instruments so you can listen to and practise each part.\n"
                 "Everything happens on your computer: the song is never uploaded."), "muted"),
         ):
             line = label(text, name)
