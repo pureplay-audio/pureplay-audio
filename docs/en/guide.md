@@ -13,9 +13,9 @@
 ## Install
 
 1. Open `Instalar PurePlay Audio.exe` ("instalar" is Spanish for "install").
-2. If Windows shows a blue screen saying it protected your PC, choose **More info** and then
-   **Run anyway**. It appears because the program is not digitally signed yet. Do this only if
-   you got the installer from the official website or this repository.
+2. Windows may show a security warning, because the installer is not digitally signed yet. Check
+   that you got it from the official website or this repository, choose **More info** and then
+   **Run anyway**.
 3. Follow the steps. Administrator rights are not needed.
 
 ## Split your first song
