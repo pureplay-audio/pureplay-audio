@@ -13,9 +13,9 @@
 ## Instalar
 
 1. Abrí `Instalar PurePlay Audio.exe`.
-2. Si Windows muestra una pantalla azul que dice que protegió tu PC, tocá **Más información** y
-   después **Ejecutar de todas formas**. Aparece porque el programa todavía no tiene firma
-   digital. Hacelo solo si bajaste el instalador del sitio oficial o de este repositorio.
+2. Windows puede mostrar un aviso de seguridad, porque el instalador todavía no tiene firma
+   digital. Comprobá que lo bajaste del sitio oficial o de este repositorio, tocá **Más
+   información** y después **Ejecutar de todas formas**.
 3. Seguí los pasos. No hacen falta permisos de administrador.
 
 ## Separar la primera canción

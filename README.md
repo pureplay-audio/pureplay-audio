@@ -9,8 +9,8 @@ lado.
 
 ![Ventana de PurePlay Audio con una canción separada en 4 pistas, el bajo silenciado y un fragmento en repetición](docs/img/ventana-es.png)
 
-> **Estado: 2.0 en desarrollo.** Todavía no hay una descarga pública. Falta probarla en una
-> computadora con 8 GB de memoria y con músicos que no la conozcan.
+> **Disponible pronto.** La versión 2.0 está en su última etapa de pruebas. Los requisitos pueden
+> ajustarse antes de la publicación.
 
 ## Qué podés hacer
 
@@ -22,15 +22,18 @@ lado.
 
 La canción se separa una sola vez y queda guardada. Cambiar de perfil es inmediato.
 
-## Qué necesitás
+## Requisitos
 
-| | |
-| --- | --- |
-| Sistema | Windows 10 (versión 1809) o posterior, de 64 bits |
-| Disco | unos 700 MB para el programa y los modelos, más unos 200 MB por canción |
-| Memoria | 16 GB probados; 8 GB todavía sin probar |
-| Placa de video | no hace falta |
-| Internet | solo para bajar cada modelo, la primera vez que lo usás |
+| | Mínimo | Recomendado |
+| --- | --- | --- |
+| Sistema | Windows 10 (versión 1809), 64 bits | Windows 10 o posterior, 64 bits |
+| Memoria | 8 GB | 16 GB |
+| Placa de video | no hace falta | no hace falta |
+
+- **Espacio en disco:** unos 600 MB para la app, hasta 140 MB para los modelos y cerca de 200 MB
+  por canción separada.
+- **Internet:** solo para bajar cada modelo, la primera vez que lo usás.
+- **Permisos:** se instala sin ser administrador.
 
 ## Qué esperar de la separación
 

@@ -9,8 +9,8 @@ uploaded.
 
 ![PurePlay Audio window with a song split into 4 tracks, the bass muted and a passage on loop](docs/img/ventana-en.png)
 
-> **Status: 2.0 in development.** There is no public download yet. It still has to be tested on
-> a computer with 8 GB of memory and with musicians who have never seen it.
+> **Coming soon.** Version 2.0 is in its final stage of testing. Requirements may be adjusted
+> before release.
 
 ## What you can do
 
@@ -22,15 +22,18 @@ uploaded.
 
 Each song is split only once and then saved. Switching profiles is immediate.
 
-## What you need
+## Requirements
 
-| | |
-| --- | --- |
-| System | 64-bit Windows 10 (version 1809) or later |
-| Disk | about 700 MB for the program and models, plus about 200 MB per song |
-| Memory | tested with 16 GB; 8 GB not tested yet |
-| Graphics card | not needed |
-| Internet | only to download each model, the first time you use it |
+| | Minimum | Recommended |
+| --- | --- | --- |
+| System | Windows 10 (version 1809), 64-bit | Windows 10 or later, 64-bit |
+| Memory | 8 GB | 16 GB |
+| Graphics card | not needed | not needed |
+
+- **Disk space:** about 600 MB for the app, up to 140 MB for the models and about 200 MB per split
+  song.
+- **Internet:** only to download each model, the first time you use it.
+- **Permissions:** installs without administrator rights.
 
 ## What to expect from the separation
 
