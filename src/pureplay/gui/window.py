@@ -351,8 +351,7 @@ class Window(QMainWindow):
         elif self.confirm_download(info):
             self._start(tr(f"Bajando el modelo de {info.title}",
                            f"Downloading the {info.title} model"),
-                        tr("Se hace una sola vez. Después funciona sin internet.",
-                           "This happens only once. After that it works offline."),
+                        tr("Se hace una sola vez.", "This happens only once."),
                         lambda progress, cancel: downloads.download(model_id, progress, cancel),
                         lambda _: self._separate(path, model_id))
         else:
@@ -367,10 +366,10 @@ class Window(QMainWindow):
             f"artificial de {size}.",
             f"Splitting into {info.title} requires downloading a {size} AI model."))
         box.setInformativeText(tr(
-            f"Es Demucs y se baja una sola vez desde el servidor de sus autores. Después, {APP} "
-            "funciona sin internet.",
-            f"It is Demucs, downloaded once from its authors' server. After that, {APP} works "
-            "offline.") + f"\n\n{models.TERMS}")
+            "Es Demucs y se baja una sola vez desde el servidor de sus autores. Tus canciones se "
+            "procesan en tu computadora: internet se usa solo para bajar los modelos.",
+            "It is Demucs, downloaded once from its authors' server. Your songs are processed on "
+            "your computer: the internet is used only to download the models.") + f"\n\n{models.TERMS}")
         accept = box.addButton(tr("Bajar", "Download"), QMessageBox.AcceptRole)
         box.addButton(tr("Ahora no", "Not now"), QMessageBox.RejectRole)
         box.exec()
