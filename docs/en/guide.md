@@ -12,7 +12,7 @@
 
 ## Install
 
-1. Open `PurePlay-Audio-Setup.exe`.
+1. Download [`PurePlay-Audio-Setup.exe`](https://github.com/pureplay-audio/pureplay-audio/releases/latest/download/PurePlay-Audio-Setup.exe) and open it.
 2. Windows may show a security warning, because the installer is not digitally signed yet. Check
    that you got it from `github.com/pureplay-audio`, choose **More info** and then **Run anyway**.
 3. Follow the steps. Administrator rights are not needed.
