@@ -32,10 +32,10 @@ class Profile:
 
 
 FULL_SONG = Text(
-    "Escuchá el tema entero antes de separarlo. Ubicá las partes (intro, estrofa, estribillo) "
-    "y elegí el fragmento que más te cuesta: ese es el que conviene repetir.",
-    "Listen to the whole song before taking it apart. Find the sections (intro, verse, chorus) "
-    "and pick the passage you find hardest: that is the one worth looping.",
+    "Escuchá el tema entero antes de separarlo. Ubicá las partes (intro, estrofa y estribillo) "
+    "y elegí el fragmento que querés trabajar.",
+    "Listen to the whole song before taking it apart. Find the sections (intro, verse and chorus) "
+    "and pick the passage you want to work on.",
 )
 
 PROFILES = {
