@@ -9,8 +9,8 @@ lado.
 
 ![Ventana de PurePlay Audio con una canción separada en 4 pistas, el bajo silenciado y un fragmento en repetición](docs/img/ventana-es.png)
 
-> **Disponible pronto.** La versión 2.0 está en su última etapa de pruebas. Los requisitos pueden
-> ajustarse antes de la publicación.
+**[Descargar para Windows](https://github.com/pureplay-audio/pureplay-audio/releases/latest/download/PurePlay-Audio-Setup.exe)** ·
+[Probar la demo en la web](https://pureplay-audio.github.io/) · [Guía de uso](docs/es/guia.md)
 
 ## Qué podés hacer
 

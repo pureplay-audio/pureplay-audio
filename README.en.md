@@ -9,8 +9,8 @@ uploaded.
 
 ![PurePlay Audio window with a song split into 4 tracks, the bass muted and a passage on loop](docs/img/ventana-en.png)
 
-> **Coming soon.** Version 2.0 is in its final stage of testing. Requirements may be adjusted
-> before release.
+**[Download for Windows](https://github.com/pureplay-audio/pureplay-audio/releases/latest/download/PurePlay-Audio-Setup.exe)** ·
+[Try the demo on the website](https://pureplay-audio.github.io/en/) · [User guide](docs/en/guide.md)
 
 ## What you can do
 

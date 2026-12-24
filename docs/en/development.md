@@ -102,7 +102,7 @@ You need Windows and [Inno Setup 6](https://jrsoftware.org/isinfo.php), with `IS
 ```
 pip install -e .[dev,package]
 pyinstaller --noconfirm packaging/pureplay.spec
-ISCC /DVersion=2.0.0.dev4 packaging\instalador.iss
+ISCC /DVersion=2.0.0 packaging\instalador.iss
 ```
 
 PyInstaller builds the `dist\PurePlay Audio` folder and Inno Setup turns it into

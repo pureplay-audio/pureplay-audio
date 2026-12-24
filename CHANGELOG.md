@@ -2,7 +2,7 @@
 
 **Español** · [English](#english)
 
-## 2.0.0 (sin publicar)
+## 2.0.0
 
 PurePlay Audio se rehízo por completo. El código de la v1.0 quedó en `legacy/`.
 
@@ -46,7 +46,7 @@ separación usaba un desplazamiento al azar que podía variar el resultado.
 
 [Español](#historial-de-cambios) · **English**
 
-## 2.0.0 (unreleased)
+## 2.0.0
 
 PurePlay Audio was rebuilt from scratch. The v1.0 code is kept in `legacy/`.
 
