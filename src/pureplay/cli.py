@@ -94,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
                 ids = ", ".join(p.id for p in profiles.available(info.stems))
                 print(f"{info.id} ({info.title}). {info.note}\n  Perfiles: {ids}")
         elif args.command == "bajar-modelos":
+            print(models.TERMS)
             for model_id in args.modelos:
                 if not models.is_installed(model_id):
                     downloads.download(model_id)

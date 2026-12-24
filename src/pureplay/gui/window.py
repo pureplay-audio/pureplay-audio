@@ -368,11 +368,9 @@ class Window(QMainWindow):
             f"Splitting into {info.title} requires downloading a {size} AI model."))
         box.setInformativeText(tr(
             f"Es Demucs y se baja una sola vez desde el servidor de sus autores. Después, {APP} "
-            "funciona sin internet.\n\nSus autores no definieron la licencia del modelo: usalo "
-            "para estudiar y practicar, no con fines comerciales.",
+            "funciona sin internet.",
             f"It is Demucs, downloaded once from its authors' server. After that, {APP} works "
-            "offline.\n\nIts authors have not defined a license for the model: use it to study "
-            "and practise, not commercially."))
+            "offline.") + f"\n\n{models.TERMS}")
         accept = box.addButton(tr("Bajar", "Download"), QMessageBox.AcceptRole)
         box.addButton(tr("Ahora no", "Not now"), QMessageBox.RejectRole)
         box.exec()

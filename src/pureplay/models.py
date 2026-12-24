@@ -47,6 +47,13 @@ MODELS = {
     )
 }
 
+TERMS = Text(
+    "Sus autores no definieron la licencia del modelo: usalo para estudiar y practicar, no con "
+    "fines comerciales.",
+    "Its authors have not defined a license for the model: use it to study and practise, not "
+    "commercially.",
+)
+
 
 def get_info(model_id: str) -> ModelInfo:
     try:

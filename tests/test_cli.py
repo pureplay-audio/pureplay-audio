@@ -37,3 +37,9 @@ def test_bad_requests_fail_before_separating(run, args, monkeypatch, capsys):
     monkeypatch.setattr(cli, "_get_song", None)
     assert run(*args) == 1
     assert "Error:" in capsys.readouterr().err
+
+
+def test_downloading_shows_the_terms(monkeypatch, capsys):
+    monkeypatch.setattr(cli.models, "is_installed", lambda _: True)
+    assert cli.main(["bajar-modelos"]) == 0
+    assert "no con fines comerciales" in capsys.readouterr().out

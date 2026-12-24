@@ -2,7 +2,8 @@ name: Windows
 
 on:
   push:
-    branches: ["etapa-*"]
+    branches: [main, "etapa-*"]
+  pull_request:
 
 permissions:
   contents: read
