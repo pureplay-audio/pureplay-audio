@@ -28,7 +28,8 @@ Todo está en `src/pureplay/`.
 | --- | --- |
 | `audio.py` | leer cualquier entrada como estéreo a 44,1 kHz y guardar en 24 bits |
 | `models.py` | catálogo de modelos, verificación y carga desde disco; nunca usa la red |
-| `downloads.py` | bajar los modelos; es el único módulo que usa internet |
+| `downloads.py` | bajar los modelos |
+| `updates.py` | consultar a GitHub el número de la última versión; no descarga nada |
 | `separator.py` | ejecutar Demucs, con avance y cancelación |
 | `library.py` | guardar y recuperar las canciones separadas |
 | `mixer.py` | calcular la ganancia de cada pista: volumen, silenciar y solo |
@@ -93,6 +94,12 @@ recorta la señal y al exportar se baja el volumen de toda la mezcla.
 Los errores esperables heredan de `PurePlayError` y llevan un mensaje listo para mostrar. Los
 inesperados se registran en `pureplay.log`. En los dos casos, si había una canción abierta,
 sigue abierta.
+
+### Dos usos de la red, y ninguno más
+
+Solo `downloads.py` y `updates.py` se conectan a internet. La consulta de versión la hace la
+ventana al abrirse, en segundo plano, y se puede apagar. No envía datos de la persona ni de sus
+canciones. Si falla, no muestra nada: nunca impide usar la app. La línea de comandos no consulta.
 
 ## Límites conocidos
 

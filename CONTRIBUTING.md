@@ -22,7 +22,8 @@ personales.
 Tené en cuenta estas reglas del proyecto:
 
 - Todo texto visible va en español y en inglés, juntos en el código.
-- La canción no sale de la computadora. Solo `downloads.py` puede usar la red.
+- La canción no sale de la computadora. Solo `downloads.py` y `updates.py` pueden
+  usar la red.
 - No se suben canciones ni modelos al repositorio.
 - Si cambia lo que ve el usuario, actualizá la documentación en los dos idiomas.
 
@@ -55,7 +56,8 @@ the form. Issues are public: do not attach copyrighted songs or personal data.
 Keep these project rules in mind:
 
 - Every visible text exists in Spanish and English, side by side in the code.
-- The song never leaves the computer. Only `downloads.py` may use the network.
+- The song never leaves the computer. Only `downloads.py` and `updates.py` may use the
+  network.
 - No songs or models are committed to the repository.
 - If what the user sees changes, update the documentation in both languages.
 

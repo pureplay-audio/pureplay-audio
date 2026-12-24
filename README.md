@@ -32,7 +32,8 @@ La canción se separa una sola vez y queda guardada. Cambiar de perfil es inmedi
 
 - **Espacio en disco:** unos 600 MB para la app, hasta 140 MB para los modelos y cerca de 200 MB
   por canción separada.
-- **Internet:** solo para bajar cada modelo, la primera vez que lo usás.
+- **Internet:** para bajar cada modelo, una sola vez, y para avisarte si hay una versión nueva. El
+  aviso se puede apagar.
 - **Permisos:** se instala sin ser administrador.
 
 ## Qué esperar de la separación

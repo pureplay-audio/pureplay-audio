@@ -15,6 +15,7 @@ PurePlay Audio se rehízo por completo. El código de la v1.0 quedó en `legacy/
 - Una guía de escucha o práctica por perfil.
 - Español e inglés.
 - Exportación a WAV o FLAC de lo que se está escuchando.
+- Aviso de versión nueva, que se puede apagar.
 - Instalador para Windows que no pide permisos de administrador.
 
 ### Cambiado
@@ -58,6 +59,7 @@ PurePlay Audio was rebuilt from scratch. The v1.0 code is kept in `legacy/`.
 - A listening or practice guide for each profile.
 - Spanish and English.
 - Exporting what you are hearing to WAV or FLAC.
+- A notice when there is a new version, which can be turned off.
 - A Windows installer that does not ask for administrator rights.
 
 ### Changed
