@@ -24,7 +24,7 @@
    preciso. El de 6 suma guitarra y piano, pero es experimental.
 2. Arrastrá una canción a la ventana, o tocá **Abrir canción**. Tiene que ser una sola.
 3. La primera vez que usás cada modo, la app te pide permiso para bajar su modelo: 84 MB el de
-   4 pistas y 55 MB el de 6. Después funciona sin internet.
+   4 pistas y 55 MB el de 6. Se baja una sola vez.
 4. Esperá a que termine. La app calcula cuánto falta, y podés cancelar en cualquier momento.
 
 Separar lleva unos minutos y depende de la computadora. Como referencia, una canción de 4:16
