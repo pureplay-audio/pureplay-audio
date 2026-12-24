@@ -104,7 +104,7 @@ ISCC /DVersion=2.0.0.dev4 packaging\instalador.iss
 ```
 
 PyInstaller arma la carpeta `dist\PurePlay Audio` e Inno Setup la convierte en
-`dist\Instalar PurePlay Audio.exe`. Reemplazá la versión por la de `pyproject.toml`.
+`dist\PurePlay-Audio-Setup.exe`. Reemplazá la versión por la de `pyproject.toml`.
 
 Se distribuye como carpeta y no como un único `.exe` para que las bibliotecas LGPL queden como
 archivos reemplazables. El detalle está en
@@ -136,7 +136,7 @@ Deja capturas y un `resultado.txt`. Baja los modelos sin preguntar.
 3. Comprobá que GitHub Actions haya terminado bien.
 4. Instalá el resultado en una computadora real y escuchá una canción de principio a fin.
 5. Creá la versión en GitHub con el instalador adjunto y su SHA-256
-   (`certutil -hashfile "Instalar PurePlay Audio.exe" SHA256`). La etiqueta tiene que ser `v` y el
+   (`certutil -hashfile PurePlay-Audio-Setup.exe SHA256`). La etiqueta tiene que ser `v` y el
    número, como `v2.0.0`, y no puede ser un borrador ni una versión preliminar: si no, la app no
    avisa.
 
