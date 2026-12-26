@@ -1,0 +1,15 @@
+name: Idea
+description: Una mejora para escuchar o practicar mejor. / An improvement to listen or practise better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Qué querés lograr / What you want to achieve
+      description: Contá la situación al practicar, además de la solución. / Describe the practice situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: Cómo lo resolvés hoy / How you do it today

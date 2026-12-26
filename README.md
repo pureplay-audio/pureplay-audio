@@ -1,109 +1,69 @@
 # PurePlay Audio
 
-PurePlay Audio is a fully self-contained offline audio processing system that operationalizes an AI-based source separation model (Demucs) into a deterministic Windows standalone executable.
+**Español** · [English](README.en.md)
 
-The system embeds its runtime, dependencies, and AI model components, requiring no Python installation, no external services, and no environment configuration.
+**Separá una canción en instrumentos para escuchar y practicar.**
 
-PurePlay represents a transition from development-stage experimentation to production-style standalone operationalization.
+Es gratis, de código abierto y procesa todo en tu computadora: la canción no se sube a ningún
+lado.
 
----
+![Ventana de PurePlay Audio con una canción separada en 4 pistas, el bajo silenciado y un fragmento en repetición](docs/img/ventana-es.png)
 
-## Strategic Context
+**[Descargar para Windows](https://github.com/pureplay-audio/pureplay-audio/releases/latest/download/PurePlay-Audio-Setup.exe)** ·
+[Probar la demo en la web](https://pureplay-audio.github.io/) · [Guía de uso](docs/es/guia.md)
 
-PurePlay Audio was built as an AI operationalization exercise: transforming a research-grade deep learning model into a production-style, deterministic, self-contained executable.
+## Qué podés hacer
 
-The objective was not feature richness, but deployment reliability, runtime isolation, and reproducible behavior across machines.
+- **Escuchar una parte sola** o tocar encima de la canción sin ella.
+- **Armar tu mezcla:** silenciar pistas, dejarlas solas o bajarles el volumen mientras suenan.
+- **Repetir un fragmento** y bajar la velocidad hasta el 50 % sin cambiar el tono.
+- **Seguir una guía** en cada perfil, con qué escuchar o cómo practicarlo.
+- **Exportar lo que escuchás** a WAV o FLAC.
 
-This project reflects a production engineering mindset applied to AI systems.
+La canción se separa una sola vez y queda guardada. Cambiar de perfil es inmediato.
 
-## Architectural Overview
+## Requisitos
 
-PurePlay is structured around four core layers:
+| | Mínimo | Recomendado |
+| --- | --- | --- |
+| Sistema | Windows 10 (versión 1809), 64 bits | Windows 10 o posterior, 64 bits |
+| Memoria | 8 GB | 16 GB |
+| Placa de video | no hace falta | no hace falta |
 
-### 1. Runtime Resolution Layer
-- Detects frozen execution (PyInstaller)
-- Dynamically resolves execution paths
-- Isolates input/output directories
+- **Espacio en disco:** unos 600 MB para la app, hasta 140 MB para los modelos y cerca de 200 MB
+  por canción separada.
+- **Internet:** para bajar cada modelo, una sola vez, y para avisarte si hay una versión nueva. El
+  aviso se puede apagar.
+- **Permisos:** se instala sin ser administrador.
 
-### 2. AI Operationalization Layer
-- Embedded Demucs (htdemucs) model
-- CPU execution
-- No runtime downloads
-- No user-adjustable AI parameters
+## Qué esperar de la separación
 
-### 3. Deterministic Assembly Layer
-- Predefined audio profiles
-- Direct stem recomposition
-- Peak normalization (~98%)
-- No creative automation
+La separación la hace un modelo de inteligencia artificial, [Demucs](https://github.com/adefossez/demucs),
+y no es perfecta: en una pista pueden colarse restos de otra.
 
-### 4. Distribution Layer
-- Packaged using PyInstaller
-- Embedded Python runtime
-- Embedded Torch and model dependencies
-- No modification of host environment
-- Fully offline execution
+| Modo | Pistas | Cuándo conviene |
+| --- | --- | --- |
+| 4 pistas | voz, batería, bajo, otros | es el más preciso |
+| 6 pistas | las anteriores, guitarra y piano | es experimental; el piano suele salir con ruidos |
 
----
+No separa cada instrumento de percusión. Congas, bongó y otras percusiones suelen quedar
+juntas en la pista de batería.
 
-## Design Principles
+## Documentación
 
-- Fail-fast error handling
-- Deterministic and reproducible output
-- No silent recovery
-- No partial output generation
-- No runtime dependency installation
-- Strict scope control
+| Si querés | Leé |
+| --- | --- |
+| instalar y usar la app, o resolver un problema | [Guía de uso](docs/es/guia.md) |
+| ejecutarla desde el código, usar la línea de comandos o armar el instalador | [Desarrollo](docs/es/desarrollo.md) |
+| entender cómo está hecha y por qué | [Arquitectura](docs/es/arquitectura.md) |
+| avisar de un error o proponer un cambio | [Cómo colaborar](CONTRIBUTING.md) |
+| ver qué cambió entre versiones | [Historial de cambios](CHANGELOG.md) |
 
----
+## Licencia
 
-## Operationalization Strategy
+El código es [MIT](LICENSE), de Nico Ludueña. Los componentes de terceros conservan sus
+propias licencias, detalladas en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Initial development relied on environment-dependent execution (WSL and manual dependency management).  
-To eliminate deployment friction and ensure runtime stability:
-
-- The AI model and runtime were embedded into a single executable
-- Environment abstraction was implemented
-- Dependency isolation was enforced
-- Multi-machine validation was performed
-
-The final result is a portable executable with consistent runtime behavior.
-
----
-
-## Technical Stack
-
-- Python
-- PyTorch
-- Demucs
-- Torchaudio
-- NumPy
-- SoundFile
-- PyInstaller
-
----
-
-## Scope
-
-PurePlay v1 is intentionally constrained:
-
-Included:
-- AI-based source separation
-- Deterministic audio profile generation
-- Standalone Windows executable
-- Offline processing
-
-Excluded:
-- Creative remixing
-- Adaptive AI behavior
-- Cloud processing
-- User configuration layers
-- External dependency installation
-
----
-
-## Version
-
-v1.0 — Stable standalone release
-
-Binary distribution is not publicly available.
+**Los modelos de Demucs no están incluidos ni cubiertos por esa licencia.** Sus autores no
+definieron una para ellos, así que la app los baja de su servidor y pide usarlos para
+estudiar y practicar, no con fines comerciales.

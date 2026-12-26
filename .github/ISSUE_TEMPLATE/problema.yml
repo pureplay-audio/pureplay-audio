@@ -1,0 +1,42 @@
+name: Problema / Bug
+description: Algo no funciona como esperabas. / Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este aviso es público: no adjuntes canciones ni datos personales.
+        This issue is public: do not attach songs or personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasó / What happened
+      description: Qué hiciste, qué esperabas y qué ocurrió. / What you did, what you expected and what happened.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión / Version
+      description: Está en "Acerca de". / Shown in "About".
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Computadora / Computer
+      placeholder: Windows 11, 8 GB
+  - type: input
+    id: song
+    attributes:
+      label: Canción / Song
+      description: Formato, duración y modo de pistas. / Format, length and track mode.
+      placeholder: MP3, 4:10, 6 pistas / 6 tracks
+  - type: textarea
+    id: extra
+    attributes:
+      label: Mensaje o captura / Message or screenshot
+      description: >-
+        Si hubo un error inesperado, sirve el final de %LOCALAPPDATA%\PurePlay\pureplay.log. Quitá rutas o nombres
+        que no quieras publicar. / For unexpected errors, the end of that file helps. Remove any paths or names you
+        do not want to publish.
